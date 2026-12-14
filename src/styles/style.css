@@ -23,20 +23,7 @@ a {
 }
 
 body {
-  background-color: #5b3418;
-  background-image:
-    repeating-linear-gradient(0deg, transparent 0 86px, rgba(0, 0, 0, 0.35) 86px 90px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 30px),
-    linear-gradient(
-      90deg,
-      #4a2a12 0%,
-      #6b3f1d 18%,
-      #7a4a20 42%,
-      #5a3418 62%,
-      #6b3f1d 82%,
-      #4a2a12 100%
-    );
-  background-attachment: fixed;
+  background: #4a2c14 url('/cabin-wood.svg') center / cover no-repeat;
   font-family: 'Luxurious Roman', cursive;
   font-size: large;
   color: #f3e3c3;

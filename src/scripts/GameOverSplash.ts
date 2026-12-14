@@ -112,7 +112,18 @@ export class GameOverSplash {
     context.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
     if (this.landscape.complete && this.landscape.naturalWidth > 0) {
-      context.drawImage(this.landscape, 0, 0, GAME_WIDTH, GAME_HEIGHT);
+      const landscapeFrameWidth = this.landscape.width / SPRITE_FRAME_COUNT;
+      context.drawImage(
+        this.landscape,
+        0,
+        0,
+        landscapeFrameWidth,
+        this.landscape.height,
+        0,
+        0,
+        GAME_WIDTH,
+        GAME_HEIGHT,
+      );
       context.fillStyle = 'rgba(10, 12, 24, 0.72)';
       context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
     } else {
