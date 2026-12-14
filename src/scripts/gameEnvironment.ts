@@ -6,6 +6,7 @@ import {
   TARGET_FPS,
 } from './config';
 import { logger } from './logger';
+import { AudioManager } from './AudioManager';
 import { JsonLevel } from './JsonLevelType';
 import { Character } from './Characters';
 import { ScoreBoard } from './ScoreBoard';
@@ -32,13 +33,21 @@ export class GameEnvironment implements GameEnv {
   private levelEndSound: string;
   private remainingAmmunitions: number;
   private levelIndex: number;
+  private readonly audioManager: AudioManager;
 
-  constructor(level: JsonLevel, score: ScoreBoard, keyboarder: Keyboarder, levelIndex: number) {
+  constructor(
+    level: JsonLevel,
+    score: ScoreBoard,
+    keyboarder: Keyboarder,
+    audioManager: AudioManager,
+    levelIndex: number,
+  ) {
     this.levelCompleted = false;
     this.keyboarder = keyboarder;
     this.remainingAmmunitions = 99;
     this.scoreBoard = score;
     this.levelIndex = levelIndex;
+    this.audioManager = audioManager;
 
     this.canvas = document.createElement('canvas');
     this.canvas.id = 'game-canvas';
@@ -57,7 +66,7 @@ export class GameEnvironment implements GameEnv {
     score.setRemainingAmmunition(this.remainingAmmunitions);
     this.loadCharacters(level);
     this.loadCharactersImages();
-    this.loadSound(level.levelSound);
+    this.audioManager.playLoop(level.levelSound);
     this.levelEndSound = level.levelEndSound;
   }
 
@@ -85,34 +94,6 @@ export class GameEnvironment implements GameEnv {
       .catch((error) => {
         logger.error(error);
       });
-  }
-
-  private loadSound(levelSoundsrc: string) {
-    //play sound
-    const sound = document.createElement('audio');
-    sound.id = 'audio-player';
-    sound.controls = true;
-    sound.autoplay = true;
-    sound.loop = true;
-    sound.volume = 0.5;
-    sound.src = levelSoundsrc;
-    const musicPlayerElement = document.getElementById('music-player');
-    if (!musicPlayerElement) {
-      throw new Error('ERROR: No music-player Element in HTML page');
-    }
-    musicPlayerElement.appendChild(sound);
-  }
-
-  private stopSound() {
-    const sound = document.getElementById('audio-player');
-    if (sound instanceof HTMLAudioElement) {
-      sound.pause();
-    }
-  }
-
-  private loadEndSound() {
-    const audio = new Audio(this.levelEndSound);
-    audio.play();
   }
 
   private waitForUserToStart() {
@@ -147,8 +128,8 @@ export class GameEnvironment implements GameEnv {
       if (this.keyboarder.keyState.ESCAPE || this.levelCompleted) {
         window.cancelAnimationFrame(this.reqId);
         this.scoreBoard.displayLevelCompleted();
-        this.stopSound();
-        this.loadEndSound();
+        this.audioManager.stopLoop();
+        this.audioManager.playOnce(this.levelEndSound);
         // Show the completion banner before moving on.
         this.draw();
         window.setTimeout(() => {
@@ -218,6 +199,10 @@ export class GameEnvironment implements GameEnv {
 
   getKeyboarder(): Keyboarder {
     return this.keyboarder;
+  }
+
+  getAudioManager(): AudioManager {
+    return this.audioManager;
   }
 
   levelcompleted(): void {

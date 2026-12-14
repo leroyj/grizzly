@@ -1,6 +1,7 @@
 import { Projectile } from './Characters';
 import { GameEnv } from './GameObject';
 import { Keyboarder } from './Keyboarder';
+import { AudioManager } from './AudioManager';
 import { logger } from './logger';
 
 export interface ThrowBehavior {
@@ -58,7 +59,7 @@ export class ThrowBalistics implements ThrowBehavior {
   thrownObjectImagePath: string;
   gameEnv: GameEnv;
   keyboarder: Keyboarder;
-  audio: HTMLAudioElement;
+  audioManager: AudioManager;
 
   constructor(
     positionX: number,
@@ -78,9 +79,8 @@ export class ThrowBalistics implements ThrowBehavior {
     this.gameEnv = gameEnv;
     this.gameEnv.setremainingAmmunitions(this.remainingAmmunitions);
     this.keyboarder = gameEnv.getKeyboarder();
+    this.audioManager = gameEnv.getAudioManager();
     this.computeSpeedVector();
-    this.audio = new Audio('/throw.mp4');
-    this.audio.volume = 0.5;
   }
 
   /**
@@ -223,7 +223,7 @@ export class ThrowBalistics implements ThrowBehavior {
   }
 
   private loadThrowSound() {
-    this.audio.play();
+    this.audioManager.playOnce('/throw.mp4', 0.5);
   }
 }
 

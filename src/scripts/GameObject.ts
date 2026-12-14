@@ -1,4 +1,5 @@
 import { Keyboarder } from './Keyboarder';
+import { AudioManager } from './AudioManager';
 
 export type GameObjectKind = 'character' | 'projectile';
 
@@ -22,5 +23,6 @@ export interface GameEnv {
   addGameObjectToList(gameObject: GameObject): void;
   setremainingAmmunitions(throwAmmunition: number): void;
   getKeyboarder(): Keyboarder;
+  getAudioManager(): AudioManager;
   levelcompleted(): void;
 }
