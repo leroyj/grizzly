@@ -1,4 +1,5 @@
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import { formatScore } from './formatting';
 import { logger } from './logger';
 
 export class ScoreBoard {
@@ -61,8 +62,7 @@ export class ScoreBoard {
   }
 
   draw(context: CanvasRenderingContext2D) {
-    const currentScore = this.score.toString();
-    const paddedScore = currentScore.padStart(5, '0');
+    const paddedScore = formatScore(this.score);
     context.font = '48px Slackey';
     context.fillStyle = 'orange';
     context.strokeText(paddedScore, 20, 60);

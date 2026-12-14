@@ -31,6 +31,29 @@ tests, build, E2E).
 Deployment security (AWS OIDC role, HTTPS, security headers) is documented in
 [`docs/deployment-security.md`](docs/deployment-security.md).
 
+## Architecture
+
+- `Apps.ts` — validates the bundled levels and boots a `GameSession`.
+- `GameSession.ts` — owns level progression, score, keyboard, and audio;
+  handles the `nextLevel` event.
+- `gameEnvironment.ts` — owns the single canvas and 2D context, the 40 fps
+  loop, collision detection, and level completion.
+- `GameObject.ts` — abstract entity (`kind`, position, `update`, `draw`).
+- `Characters.ts` — `Character` (sprite animation + behaviors) and
+  `Projectile` (ballistic motion).
+- `MoveBehavior.ts` / `ThrowBehavior.ts` — typed registries of behaviors
+  referenced by name in level JSON.
+- `LevelSchema.ts` — validates levels (required fields, behavior allowlists,
+  site-relative asset paths) before use.
+- `AudioManager.ts` — looped music and one-shot sounds.
+- `ballistics.ts` / `collision.ts` / `formatting.ts` — pure functions covered
+  by unit tests.
+- `config.ts` / `logger.ts` — shared constants and leveled logging.
+
+Unit tests cover level validation, ballistics, collision, move behaviors, and
+score formatting (`yarn test:unit`). The Cucumber/Selenium suite is a smoke
+test for the served homepage.
+
 ## Intent
 
 This game is a fan art inspired by the animation serie Grizzy and the Lemmings from the talented french [Studio Hari](https://www.studiohari.com/).

@@ -1,4 +1,5 @@
 import { Projectile } from './Characters';
+import { computeVelocity } from './ballistics';
 import { GameEnv } from './GameObject';
 import { Keyboarder } from './Keyboarder';
 import { AudioManager } from './AudioManager';
@@ -84,21 +85,14 @@ export class ThrowBalistics implements ThrowBehavior {
   }
 
   /**
-   *  convert angle from degree to Radian
-   */
-  private degToRad(degrees: number) {
-    return (degrees * Math.PI) / 180;
-  }
-
-  /**
    *  projection on the x and y axis of the initial velocity vector of the Projectile
    */
   private computeSpeedVector() {
-    const armAngleRad = this.degToRad(this.angleOfVelocityVector);
-    this.xInitialVelocityVector = this.powerAsNormOfVelocityVector * Math.cos(armAngleRad);
-    this.yInitialVelocityVector = this.powerAsNormOfVelocityVector * Math.sin(armAngleRad);
-    this.xNormalizedVelocityVector = Math.cos(armAngleRad);
-    this.yNormalizedVelocityVector = Math.sin(armAngleRad);
+    const velocity = computeVelocity(this.angleOfVelocityVector, this.powerAsNormOfVelocityVector);
+    this.xInitialVelocityVector = velocity.x;
+    this.yInitialVelocityVector = velocity.y;
+    this.xNormalizedVelocityVector = velocity.normalizedX;
+    this.yNormalizedVelocityVector = velocity.normalizedY;
   }
 
   /**

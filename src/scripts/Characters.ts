@@ -1,4 +1,5 @@
 import { GAME_WIDTH, SPRITE_FRAME_COUNT } from './config';
+import { nextProjectilePosition } from './ballistics';
 import { logger } from './logger';
 import { JsonCharacter } from './JsonLevelType';
 import { GameEnv, GameObject } from './GameObject';
@@ -160,10 +161,15 @@ export class Projectile extends GameObject {
     }
     this.positionX = this.xNextPosition;
     this.positionY = this.yNextPosition;
-    this.xNextPosition = Math.round(this.xInitialSpeedVector * currentTime + this.positionX);
-    this.yNextPosition = Math.round(
-      5 * currentTime * currentTime - this.yInitialSpeedVector * currentTime + this.positionY,
-    );
+    const next = nextProjectilePosition({
+      x: this.positionX,
+      y: this.positionY,
+      velocityX: this.xInitialSpeedVector,
+      velocityY: this.yInitialSpeedVector,
+      time: currentTime,
+    });
+    this.xNextPosition = next.x;
+    this.yNextPosition = next.y;
     this.step += 1;
     if (this.step >= SPRITE_FRAME_COUNT) this.step -= SPRITE_FRAME_COUNT;
   }

@@ -7,6 +7,7 @@ import {
 } from './config';
 import { logger } from './logger';
 import { AudioManager } from './AudioManager';
+import { boxesOverlap, spriteBox } from './collision';
 import { JsonLevel } from './JsonLevelType';
 import { Character } from './Characters';
 import { ScoreBoard } from './ScoreBoard';
@@ -215,14 +216,23 @@ export class GameEnvironment implements GameEnv {
   }
 
   isColliding(gameObject1: GameObject, gameObject2: GameObject) {
-    return (
-      gameObject2.collisionDetection &&
-      gameObject1.positionX <
-        gameObject2.positionX + gameObject2.image.width / SPRITE_FRAME_COUNT &&
-      gameObject1.positionX + gameObject1.image.width / SPRITE_FRAME_COUNT >
-        gameObject2.positionX &&
-      gameObject1.positionY < gameObject2.positionY + gameObject2.image.height &&
-      gameObject1.image.height + gameObject1.positionY > gameObject2.positionY
+    if (!gameObject2.collisionDetection) {
+      return false;
+    }
+    const first = spriteBox(
+      gameObject1.positionX,
+      gameObject1.positionY,
+      gameObject1.image.width,
+      gameObject1.image.height,
+      SPRITE_FRAME_COUNT,
     );
+    const second = spriteBox(
+      gameObject2.positionX,
+      gameObject2.positionY,
+      gameObject2.image.width,
+      gameObject2.image.height,
+      SPRITE_FRAME_COUNT,
+    );
+    return boxesOverlap(first, second);
   }
 }
