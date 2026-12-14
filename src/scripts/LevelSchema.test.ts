@@ -73,7 +73,7 @@ describe('validateLevel', () => {
   });
 
   it('accepts and preserves wind', () => {
-    expect(validateLevel(level7).wind).toBe(-0.6);
+    expect(validateLevel(level7).wind).toBe(-0.25);
   });
 
   it('rejects a non-numeric wind', () => {

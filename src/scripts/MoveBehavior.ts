@@ -59,8 +59,8 @@ export class MoveFromRightToleft implements MoveBehavior {
 /** Blow a decoration left with the wind and wrap it back to the right. */
 export class MoveWind implements MoveBehavior {
   move(positionX: number, positionY: number): [number, number] {
-    const nextX = positionX - 2;
-    return [nextX < -64 ? 800 : nextX, positionY];
+    const nextX = positionX - 1;
+    return [nextX < -32 ? 800 : nextX, positionY];
   }
 }
 

@@ -73,8 +73,8 @@ describe('MoveFromRightToleft', () => {
 describe('MoveWind', () => {
   it('blows left and wraps around to the right', () => {
     const move = new MoveWind();
-    expect(move.move(100, 50)).toEqual([98, 50]);
-    expect(move.move(-65, 50)).toEqual([800, 50]);
+    expect(move.move(100, 50)).toEqual([99, 50]);
+    expect(move.move(-33, 50)).toEqual([800, 50]);
   });
 });
 
