@@ -8,7 +8,7 @@ import {
 } from './config';
 import { logger } from './logger';
 import { AudioManager } from './AudioManager';
-import { boxesOverlap, spriteBox } from './collision';
+import { boxesOverlap } from './collision';
 import { JsonLevel } from './JsonLevelType';
 import { Character, Projectile } from './Characters';
 import { Particle } from './Particle';
@@ -149,10 +149,13 @@ export class GameEnvironment implements GameEnv {
 
     const animate = (timestamp: DOMHighResTimeStamp) => {
       if (this.keyboarder.keyState.ESCAPE) {
-        window.cancelAnimationFrame(this.reqId);
-        this.audioManager.stopLoop();
-        getGameElement().dispatchEvent(new CustomEvent('resetGame'));
-        return;
+        this.keyboarder.reinitialize();
+        if (window.confirm('Reset the game? Current progress will be lost.')) {
+          window.cancelAnimationFrame(this.reqId);
+          this.audioManager.stopLoop();
+          getGameElement().dispatchEvent(new CustomEvent('resetGame'));
+          return;
+        }
       }
 
       if (this.endReason) {
@@ -310,20 +313,6 @@ export class GameEnvironment implements GameEnv {
     if (!gameObject2.collisionDetection) {
       return false;
     }
-    const first = spriteBox(
-      gameObject1.positionX,
-      gameObject1.positionY,
-      gameObject1.image.width,
-      gameObject1.image.height,
-      SPRITE_FRAME_COUNT,
-    );
-    const second = spriteBox(
-      gameObject2.positionX,
-      gameObject2.positionY,
-      gameObject2.image.width,
-      gameObject2.image.height,
-      SPRITE_FRAME_COUNT,
-    );
-    return boxesOverlap(first, second);
+    return boxesOverlap(gameObject1.collisionBox(), gameObject2.collisionBox());
   }
 }

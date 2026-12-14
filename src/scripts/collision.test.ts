@@ -27,4 +27,8 @@ describe('spriteBox', () => {
   it('uses one frame width and the full image height', () => {
     expect(spriteBox(5, 7, 800, 100, 8)).toEqual({ x: 5, y: 7, width: 100, height: 100 });
   });
+
+  it('shrinks around the frame centre when scaled', () => {
+    expect(spriteBox(5, 7, 800, 100, 8, 0.5)).toEqual({ x: 30, y: 32, width: 50, height: 50 });
+  });
 });

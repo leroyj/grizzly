@@ -16,7 +16,7 @@ export function boxesOverlap(a: Box, b: Box): boolean {
 /**
  * Build the collision box for one sprite-sheet frame. Sprite sheets are
  * horizontal, so the visible width is the image width divided by the frame
- * count.
+ * count. `scale` shrinks the box around the frame centre.
  */
 export function spriteBox(
   x: number,
@@ -24,11 +24,15 @@ export function spriteBox(
   imageWidth: number,
   imageHeight: number,
   frameCount: number,
+  scale = 1,
 ): Box {
+  const frameWidth = imageWidth / frameCount;
+  const width = frameWidth * scale;
+  const height = imageHeight * scale;
   return {
-    x,
-    y,
-    width: imageWidth / frameCount,
-    height: imageHeight,
+    x: x + (frameWidth - width) / 2,
+    y: y + (imageHeight - height) / 2,
+    width,
+    height,
   };
 }

@@ -1,7 +1,10 @@
 import {
+  CHARACTER_COLLISION_SCALE,
   GAME_WIDTH,
   GRAVITY,
   GROUND_Y,
+  PROJECTILE_COLLISION_SCALE,
+  PROJECTILE_DRAW_SCALE,
   PROJECTILE_MAX_BOUNCES,
   PROJECTILE_MAX_DT,
   PROJECTILE_RESTITUTION,
@@ -10,6 +13,8 @@ import {
   TOP_Y,
 } from './config';
 import { stepProjectile } from './ballistics';
+import { spriteBox } from './collision';
+import type { Box } from './collision';
 import { logger } from './logger';
 import { JsonCharacter } from './JsonLevelType';
 import { GameEnv, GameObject } from './GameObject';
@@ -100,6 +105,17 @@ export class Character extends GameObject {
       positionY,
       singleImageWidth * imageDisplayedScale,
       sprite.height * imageDisplayedScale,
+    );
+  }
+
+  collisionBox(): Box {
+    return spriteBox(
+      this.positionX,
+      this.positionY,
+      this.image.width,
+      this.image.height,
+      SPRITE_FRAME_COUNT,
+      CHARACTER_COLLISION_SCALE,
     );
   }
 }
@@ -242,5 +258,17 @@ export class Projectile extends GameObject {
       128 * s,
       128 * s,
     );
+  }
+
+  collisionBox(): Box {
+    const width =
+      (this.image.width / SPRITE_FRAME_COUNT) * PROJECTILE_DRAW_SCALE * PROJECTILE_COLLISION_SCALE;
+    const height = this.image.height * PROJECTILE_DRAW_SCALE * PROJECTILE_COLLISION_SCALE;
+    return {
+      x: this.positionX - width / 2,
+      y: this.positionY - height / 2,
+      width,
+      height,
+    };
   }
 }

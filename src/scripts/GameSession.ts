@@ -27,7 +27,7 @@ export class GameSession {
   private score: ScoreBoard;
   private readonly keyboarder = new Keyboarder();
   private readonly audioManager = new AudioManager();
-  private readonly gameOverSplash = new GameOverSplash();
+  private gameOverSplash: GameOverSplash | null = null;
   private readonly levels: JsonLevel[];
   private readonly gameElement: Element;
   private started = false;
@@ -57,8 +57,9 @@ export class GameSession {
     this.gameElement.removeEventListener('levelFailed', this.onLevelFailed);
     this.gameElement.removeEventListener('resetGame', this.onResetGame);
     this.keyboarder.destructor();
-    this.audioManager.stopLoop();
-    this.gameOverSplash.destroy();
+    this.audioManager.stopAll();
+    this.gameOverSplash?.hide();
+    this.gameOverSplash = null;
   }
 
   private startLevel(index: number): void {
@@ -118,10 +119,24 @@ export class GameSession {
       this.score.setLives(0);
       this.score.displayGameOver();
       this.audioManager.stopLoop();
-      this.gameOverSplash.show(this.score.getScore(), () => this.reset());
+      this.audioManager.playSequence(['/tabodi.mp3', '/grizzly-game-over-theme.mp4'], 0.65);
+      this.showGameOverSplash();
       return;
     }
     this.restartLevel();
+  }
+
+  private showGameOverSplash(): void {
+    const canvas = document.getElementById('game-canvas');
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      return;
+    }
+    this.gameOverSplash?.hide();
+    this.gameOverSplash = new GameOverSplash(canvas, () => {
+      this.gameOverSplash = null;
+      this.reset();
+    });
+    this.gameOverSplash.show(this.score.getScore());
   }
 
   private restartLevel(): void {
@@ -133,7 +148,9 @@ export class GameSession {
   }
 
   private reset(): void {
-    this.gameOverSplash.hide();
+    this.gameOverSplash?.hide();
+    this.gameOverSplash = null;
+    this.audioManager.stopAll();
     this.lives = STARTING_LIVES;
     this.gameElement.replaceChildren();
     this.audioManager.stopLoop();

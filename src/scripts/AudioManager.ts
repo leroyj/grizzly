@@ -36,6 +36,15 @@ export class AudioManager {
     this.loopedAudio = null;
   }
 
+  /** Stop the loop and every one-shot currently playing (e.g. on reset). */
+  stopAll(): void {
+    this.stopLoop();
+    for (const audio of this.oneShotAudios) {
+      audio.pause();
+    }
+    this.oneShotAudios.clear();
+  }
+
   playOnce(src: string, volume = 0.5): void {
     const audio = new Audio(src);
     audio.volume = volume;
@@ -49,6 +58,30 @@ export class AudioManager {
         this.oneShotAudios.delete(audio);
       });
     }
+  }
+
+  /** Play sources one after another (e.g. tabodi then the game-over theme). */
+  playSequence(sources: string[], volume = 0.6): void {
+    const playAt = (index: number) => {
+      const src = sources[index];
+      if (!src) {
+        return;
+      }
+      const audio = new Audio(src);
+      audio.volume = volume;
+      this.oneShotAudios.add(audio);
+      const cleanup = () => this.oneShotAudios.delete(audio);
+      audio.addEventListener('ended', () => {
+        cleanup();
+        playAt(index + 1);
+      });
+      audio.addEventListener('error', cleanup);
+      const result = this.safePlay(audio);
+      if (result) {
+        result.catch(cleanup);
+      }
+    };
+    playAt(0);
   }
 
   /** Short synthesized pop for a collision (no audio asset needed). */

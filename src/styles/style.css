@@ -1,80 +1,46 @@
 h1 {
-  color: rgb(82, 44, 15);
-  /*font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;*/
+  color: #ffd166;
   font-family: 'Slackey', cursive;
   font-size: xx-large;
+  text-shadow: 0 3px 0 #3c230f;
 }
 #footer {
-  color: rgb(46, 24, 7);
-  /*font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;*/
+  color: #d8c3a0;
   font-family: sans-serif;
   font-size: xx-small;
 }
 canvas {
   position: absolute;
-  outline: rgb(70, 35, 7) 20px outset;
+  outline: rgb(40, 22, 8) 20px outset;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 ul {
   list-style-type: none;
-  color: rgb(71, 43, 23);
+  color: #f3e3c3;
+}
+a {
+  color: #ffd166;
 }
 
 body {
-  /* Permalink - use to edit and share this gradient: https://colorzilla.com/gradient-editor/#d38526+0,ad7316+12,7c4c1c+21,d38526+23,966813+36,895311+46,d38526+50,ad7316+59,7c4c1c+71,d38526+74,a37535+87,935011+100 */
-  background: #d38526; /* Old browsers */
-  background: -moz-linear-gradient(
-    top,
-    hsla(30, 63%, 30%, 1) 0%,
-    hsla(33, 69%, 49%, 1) 1%,
-    hsla(37, 77%, 38%, 1) 12%,
-    hsla(30, 63%, 30%, 1) 21%,
-    hsla(33, 69%, 49%, 1) 23%,
-    hsla(39, 78%, 33%, 1) 36%,
-    hsla(33, 78%, 30%, 1) 46%,
-    hsla(33, 69%, 49%, 1) 50%,
-    hsla(37, 77%, 38%, 1) 59%,
-    hsla(30, 63%, 30%, 1) 71%,
-    hsla(33, 69%, 49%, 1) 74%,
-    hsla(35, 51%, 42%, 1) 87%,
-    hsla(30, 63%, 30%, 1) 100%
-  ); /* FF3.6-15 */
-  background: -webkit-linear-gradient(
-    top,
-    hsla(30, 63%, 30%, 1) 0%,
-    hsla(33, 69%, 49%, 1) 1%,
-    hsla(37, 77%, 38%, 1) 12%,
-    hsla(30, 63%, 30%, 1) 21%,
-    hsla(33, 69%, 49%, 1) 23%,
-    hsla(39, 78%, 33%, 1) 36%,
-    hsla(33, 78%, 30%, 1) 46%,
-    hsla(33, 69%, 49%, 1) 50%,
-    hsla(37, 77%, 38%, 1) 59%,
-    hsla(30, 63%, 30%, 1) 71%,
-    hsla(33, 69%, 49%, 1) 74%,
-    hsla(35, 51%, 42%, 1) 87%,
-    hsla(30, 63%, 30%, 1) 100%
-  ); /* Chrome10-25,Safari5.1-6 */
-  background: linear-gradient(
-    to bottom,
-    hsla(30, 63%, 30%, 1) 0%,
-    hsla(33, 69%, 49%, 1) 1%,
-    hsla(37, 77%, 38%, 1) 12%,
-    hsla(30, 63%, 30%, 1) 21%,
-    hsla(33, 69%, 49%, 1) 23%,
-    hsla(39, 78%, 33%, 1) 36%,
-    hsla(33, 78%, 30%, 1) 46%,
-    hsla(33, 69%, 49%, 1) 50%,
-    hsla(37, 77%, 38%, 1) 59%,
-    hsla(30, 63%, 30%, 1) 71%,
-    hsla(33, 69%, 49%, 1) 74%,
-    hsla(35, 51%, 42%, 1) 87%,
-    hsla(30, 63%, 30%, 1) 100%
-  ); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#d38526', endColorstr='#935011',GradientType=0 ); /* IE6-9 */
+  background-color: #5b3418;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 86px, rgba(0, 0, 0, 0.35) 86px 90px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 30px),
+    linear-gradient(
+      90deg,
+      #4a2a12 0%,
+      #6b3f1d 18%,
+      #7a4a20 42%,
+      #5a3418 62%,
+      #6b3f1d 82%,
+      #4a2a12 100%
+    );
+  background-attachment: fixed;
   font-family: 'Luxurious Roman', cursive;
   font-size: large;
-  color: rgb(82, 44, 15);
-  text-shadow: #fc0 1px 0 10px;
+  color: #f3e3c3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
 }
 
 .wrapper {
@@ -94,171 +60,6 @@ body {
 
 #touch-controls {
   display: none;
-}
-
-.splash {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(20, 12, 4, 0.72);
-  backdrop-filter: blur(2px);
-}
-
-.splash.hidden {
-  display: none;
-}
-
-.splash-window {
-  position: relative;
-  box-sizing: border-box;
-  width: min(92vw, 460px);
-  padding: 22px 22px 20px;
-  border: 14px solid #6b3f1d;
-  border-radius: 18px;
-  background:
-    linear-gradient(rgba(20, 24, 48, 0.72), rgba(20, 24, 48, 0.72)),
-    url('/landscape.png') center / cover;
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 4px #3c230f;
-  color: #ffe0a3;
-  text-align: center;
-  animation: splash-in 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
-.splash-bubble {
-  position: relative;
-  display: inline-block;
-  margin: 0 auto 8px;
-  padding: 10px 18px;
-  border-radius: 14px;
-  background: #fff7e6;
-  color: #5a2d0c;
-  font-family: 'Slackey', cursive;
-  font-size: 24px;
-  transform: rotate(-4deg);
-  animation: bubble-pop 420ms 320ms both;
-}
-
-.splash-bubble::after {
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  margin-left: -8px;
-  border: 8px solid transparent;
-  border-top-color: #fff7e6;
-  border-bottom: 0;
-  content: '';
-}
-
-.splash-lemming {
-  width: 132px;
-  height: 198px;
-  margin: 0 auto -4px;
-  background: url('/lemming.png') 0 0 / 800% 100% no-repeat;
-  image-rendering: pixelated;
-  animation: lemming-pop 520ms 120ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-
-.splash-title {
-  margin: 8px 0 2px;
-  color: #ffd166;
-  font-family: 'Slackey', cursive;
-  font-size: 34px;
-  text-shadow: 0 3px 0 #7a3d0a;
-}
-
-.splash-score {
-  margin: 4px 0 14px;
-  font-size: 20px;
-}
-
-#play-again {
-  padding: 12px 22px;
-  border: 3px solid #3c230f;
-  border-radius: 12px;
-  background: #f0b25a;
-  color: #3c230f;
-  font-family: 'Slackey', cursive;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-#play-again:hover,
-#play-again:focus-visible {
-  background: #ffd166;
-}
-
-#play-again:active {
-  transform: translateY(2px);
-  background: #e09a3a;
-}
-
-.splash-hint {
-  margin: 10px 0 0;
-  font-size: 14px;
-  opacity: 0.85;
-}
-
-.splash-hint kbd {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.15);
-  font-family: inherit;
-}
-
-@keyframes splash-in {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes bubble-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6) rotate(-4deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(-4deg);
-  }
-}
-
-@keyframes lemming-pop {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 600px) {
-  .splash-window {
-    width: 92vw;
-    padding: 16px;
-    border-width: 10px;
-  }
-  .splash-lemming {
-    width: 100px;
-    height: 150px;
-  }
-  .splash-title {
-    font-size: 26px;
-  }
-  .splash-bubble {
-    font-size: 20px;
-  }
 }
 
 @media (max-width: 900px), (pointer: coarse) {

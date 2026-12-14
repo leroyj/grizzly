@@ -1,5 +1,6 @@
 import { Keyboarder } from './Keyboarder';
-import { AudioManager } from './AudioManager';
+import type { AudioManager } from './AudioManager';
+import type { Box } from './collision';
 
 export type GameObjectKind = 'character' | 'projectile' | 'particle';
 
@@ -15,6 +16,16 @@ export abstract class GameObject {
   abstract readonly kind: GameObjectKind;
   abstract update(currentTime: DOMHighResTimeStamp): void;
   abstract draw(context: CanvasRenderingContext2D): void;
+
+  /** Default box for entities that never take part in collisions. */
+  collisionBox(): Box {
+    return {
+      x: this.positionX,
+      y: this.positionY,
+      width: this.image ? this.image.width : 0,
+      height: this.image ? this.image.height : 0,
+    };
+  }
 }
 
 export interface GameEnv {

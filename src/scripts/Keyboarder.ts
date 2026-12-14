@@ -109,7 +109,7 @@ export class Keyboarder {
         break;
       case 'Esc': // IE/Edge specific value
       case 'Escape':
-        this.keyState.ESCAPE = false;
+        // Latched until the loop consumes it for a confirmed reset.
         break;
       case 'Enter':
         // Enter is latched until the start screen consumes it.
