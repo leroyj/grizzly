@@ -1,6 +1,7 @@
 import { AudioManager } from './AudioManager';
 import { STARTING_LIVES } from './config';
 import { GameEnvironment } from './gameEnvironment';
+import { GameOverSplash } from './GameOverSplash';
 import { Keyboarder } from './Keyboarder';
 import { JsonLevel } from './JsonLevelType';
 import { logger } from './logger';
@@ -26,6 +27,7 @@ export class GameSession {
   private score: ScoreBoard;
   private readonly keyboarder = new Keyboarder();
   private readonly audioManager = new AudioManager();
+  private readonly gameOverSplash = new GameOverSplash();
   private readonly levels: JsonLevel[];
   private readonly gameElement: Element;
   private started = false;
@@ -56,6 +58,7 @@ export class GameSession {
     this.gameElement.removeEventListener('resetGame', this.onResetGame);
     this.keyboarder.destructor();
     this.audioManager.stopLoop();
+    this.gameOverSplash.destroy();
   }
 
   private startLevel(index: number): void {
@@ -114,6 +117,8 @@ export class GameSession {
     if (this.lives <= 0) {
       this.score.setLives(0);
       this.score.displayGameOver();
+      this.audioManager.stopLoop();
+      this.gameOverSplash.show(this.score.getScore(), () => this.reset());
       return;
     }
     this.restartLevel();
@@ -128,6 +133,7 @@ export class GameSession {
   }
 
   private reset(): void {
+    this.gameOverSplash.hide();
     this.lives = STARTING_LIVES;
     this.gameElement.replaceChildren();
     this.audioManager.stopLoop();

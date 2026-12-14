@@ -46,7 +46,7 @@ Ajouter du juicy
 [X] Gérer un affichage juicy des collisions
 [X] Mieux gérer la rapidité des déplacements et surtout des projectiles
 [X] faire un game over
-[ ] faire un game over avec un tapouti qui débarque sur la fenêtre
+[X] faire un game over avec un tapouti qui débarque sur la fenêtre
 
 [X] animer le groupe de lemmings
 [X] animer individuellement les lemmings
