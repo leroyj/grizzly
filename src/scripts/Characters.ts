@@ -20,6 +20,7 @@ import { JsonCharacter } from './JsonLevelType';
 import { GameEnv, GameObject } from './GameObject';
 import { createMoveBehavior, MoveBehavior } from './MoveBehavior';
 import { createThrowBehavior, ThrowBehavior } from './ThrowBehavior';
+import type { HitSound } from './hitSounds';
 
 /**
  * Character Class (grizzly, lemmings...)
@@ -38,6 +39,7 @@ export class Character extends GameObject {
   offsetOfSprite: number;
   collisionDetection: boolean;
   pointsToScore: number;
+  hitSound: HitSound;
 
   constructor(character: JsonCharacter, gameEnv: GameEnv) {
     super();
@@ -50,6 +52,7 @@ export class Character extends GameObject {
     this.offsetOfSprite = 0;
     this.collisionDetection = character.collisionDetection;
     this.pointsToScore = character.pointsToScore;
+    this.hitSound = character.hitSound ?? 'lemming';
 
     this.moveBehavior = createMoveBehavior(character.moveBehavior);
     this.throwBehavior = createThrowBehavior(character.throwBehavior, {

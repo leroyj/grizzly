@@ -1,4 +1,5 @@
 import type { JsonCharacter, JsonLevel } from './JsonLevelType';
+import { HIT_SOUNDS, isHitSound, HitSound } from './hitSounds';
 import { hasMoveBehavior } from './MoveBehavior';
 import { hasThrowBehavior } from './ThrowBehavior';
 
@@ -54,6 +55,21 @@ function readAssetPath(
   return value;
 }
 
+function readHitSound(
+  source: Record<string, unknown>,
+  key: string,
+  context: string,
+): HitSound | undefined {
+  const value = source[key];
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!isHitSound(value)) {
+    fail(`${context}.${key} must be a supported hit sound (${HIT_SOUNDS.join(', ')})`);
+  }
+  return value;
+}
+
 function readCharacter(raw: unknown, context: string): JsonCharacter {
   if (!isRecord(raw)) fail(`${context} must be an object`);
 
@@ -81,6 +97,7 @@ function readCharacter(raw: unknown, context: string): JsonCharacter {
     throwAmmunition: readNumber(raw, 'throwAmmunition', context),
     collisionDetection: readBoolean(raw, 'collisionDetection', context),
     pointsToScore: readNumber(raw, 'pointsToScore', context),
+    hitSound: readHitSound(raw, 'hitSound', context),
   };
 }
 

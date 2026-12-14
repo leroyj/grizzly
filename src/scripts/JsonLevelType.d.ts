@@ -1,3 +1,5 @@
+import type { HitSound } from './hitSounds';
+
 export type JsonCharacter = {
   name: string;
   zIndex: string;
@@ -12,6 +14,7 @@ export type JsonCharacter = {
   throwAmmunition: number;
   collisionDetection: boolean;
   pointsToScore: number;
+  hitSound?: HitSound;
 };
 
 export type JsonLevel = {

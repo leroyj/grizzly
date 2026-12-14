@@ -66,4 +66,25 @@ describe('validateLevel', () => {
     level['tutorial'] = 'yes';
     expect(() => validateLevel(level)).toThrow(/tutorial/);
   });
+
+  it('rejects an unknown hit sound', () => {
+    const level = asMutableLevel(level1);
+    level.characterList[1].hitSound = 'kazoo';
+    expect(() => validateLevel(level)).toThrow(/hit sound/i);
+  });
+
+  it('assigns the expected hit sounds to targets', () => {
+    const level3Validated = validateLevel(level3);
+    expect(level3Validated.characterList.find((c) => c.name === 'Chicken')?.hitSound).toBe(
+      'chicken',
+    );
+    expect(level3Validated.characterList.find((c) => c.name === 'Lemming1')?.hitSound).toBe(
+      'lemming',
+    );
+
+    const level4Validated = validateLevel(level4);
+    expect(level4Validated.characterList.find((c) => c.name === 'Zenithal drop')?.hitSound).toBe(
+      'zenithal',
+    );
+  });
 });

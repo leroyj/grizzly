@@ -219,7 +219,7 @@ export class GameEnvironment implements GameEnv {
         if (currentCharacter.pointsToScore > 0) {
           this.remainingTargets -= 1;
           this.spawnCollisionParticles(currentCharacter);
-          this.audioManager.playCollision();
+          this.audioManager.playHit(currentCharacter.hitSound);
           if (this.remainingTargets <= 0) {
             this.levelcompleted();
           }
