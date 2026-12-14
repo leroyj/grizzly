@@ -106,7 +106,35 @@ Notes:
 Redirect HTTP to HTTPS`).
 - Keep the bucket private and grant CloudFront access with an OAC.
 
-## 3. Local deploy script
+## 3. Caching
+
+`index.html` must never be cached long, because it references hashed bundle
+names. A stale HTML file pointing at a bundle deleted by `s3 sync --delete`
+produces a 403 on the JS asset and a broken page.
+
+The deploy workflow therefore:
+
+- uploads `dist/assets/*` with `Cache-Control: public,max-age=31536000,immutable`
+  (Vite hashes these filenames, so they can be cached forever);
+- uploads everything else with `public,max-age=3600`;
+- uploads `index.html` last with `Cache-Control: no-cache,must-revalidate`;
+- invalidates `/*` when the `CF_DISTRIBUTION_ID` repository variable is set.
+
+The current distribution uses the legacy cache behaviour with
+`MinTTL=0`, `DefaultTTL=3600`, `MaxTTL=86400`, so `no-cache` on HTML is honoured
+and the immutable assets are capped at one day. Raise `MaxTTL` to `31536000` if
+you want the full year.
+
+If a deploy ever publishes new assets while browsers still hold an old
+`index.html`, invalidate the distribution and hard-reload the page:
+
+```bash
+aws cloudfront create-invalidation \
+  --distribution-id <DISTRIBUTION_ID> \
+  --paths '/*'
+```
+
+## 4. Local deploy script
 
 `yarn deploy` mirrors `dist` to S3 with `aws s3 sync --delete`. It uses your
 local AWS credentials and is only meant for manual recovery; CI is the normal
