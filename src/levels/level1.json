@@ -27,10 +27,10 @@
                 "positionY": 350,
                 "moveBehavior": "MoveNot",
                 "throwBehavior": "ThrowBalistics",
-                "throwAngle": 70,
-                "throwPower": 20,
+                "throwAngle": 30,
+                "throwPower": 30,
                 "thrownObjectImagePath": "/fish.png",
-                "throwAmmunition": 1,
+                "throwAmmunition": 3,
                 "collisionDetection": false,
                 "pointsToScore": 0
             },

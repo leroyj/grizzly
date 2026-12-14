@@ -5,12 +5,11 @@ export type Velocity = {
   normalizedY: number;
 };
 
-export type ProjectileState = {
+export type ProjectileMotion = {
   x: number;
   y: number;
   velocityX: number;
   velocityY: number;
-  time: number;
 };
 
 /** Convert an angle from degrees to radians. */
@@ -34,14 +33,22 @@ export function computeVelocity(angleDegrees: number, power: number): Velocity {
 }
 
 /**
- * Next projectile position for the game's parabola:
- * x = vx * t + x0
- * y = 5 * t^2 - vy * t + y0
- * Positions are rounded to whole pixels.
+ * Advance a projectile by `dt` under constant gravity using the exact
+ * position update for uniform acceleration:
+ *   y += vy * dt + 0.5 * gravity * dt^2
+ *   vy += gravity * dt
+ * Screen coordinates grow downwards, so the caller passes an upward initial
+ * speed as a negative velocityY.
  */
-export function nextProjectilePosition(state: ProjectileState): { x: number; y: number } {
+export function stepProjectile(
+  state: ProjectileMotion,
+  dt: number,
+  gravity: number,
+): ProjectileMotion {
   return {
-    x: Math.round(state.velocityX * state.time + state.x),
-    y: Math.round(5 * state.time * state.time - state.velocityY * state.time + state.y),
+    x: state.x + state.velocityX * dt,
+    y: state.y + state.velocityY * dt + 0.5 * gravity * dt * dt,
+    velocityX: state.velocityX,
+    velocityY: state.velocityY + gravity * dt,
   };
 }

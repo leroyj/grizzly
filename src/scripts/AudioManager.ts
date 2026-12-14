@@ -8,6 +8,7 @@ import { logger } from './logger';
 export class AudioManager {
   private loopedAudio: HTMLAudioElement | null = null;
   private readonly oneShotAudios = new Set<HTMLAudioElement>();
+  private audioContext: AudioContext | null = null;
 
   playLoop(src: string, volume = 0.5): void {
     this.stopLoop();
@@ -48,6 +49,38 @@ export class AudioManager {
         this.oneShotAudios.delete(audio);
       });
     }
+  }
+
+  /** Short synthesized pop for a collision (no audio asset needed). */
+  playCollision(): void {
+    const context = this.getAudioContext();
+    if (!context) {
+      return;
+    }
+    if (context.state === 'suspended') {
+      void context.resume();
+    }
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(620, now);
+    oscillator.frequency.exponentialRampToValueAtTime(180, now + 0.12);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.17);
+  }
+
+  private getAudioContext(): AudioContext | null {
+    if (typeof AudioContext === 'undefined') {
+      return null;
+    }
+    if (!this.audioContext) {
+      this.audioContext = new AudioContext();
+    }
+    return this.audioContext;
   }
 
   private safePlay(audio: HTMLAudioElement): Promise<void> | undefined {

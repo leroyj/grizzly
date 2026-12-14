@@ -22,7 +22,7 @@ demander du peer review
 [ ] Faire une intro
 [X] agrandir les assets
 [X] Travailler les assets (Grizzly, Lemmings, poisson,sapins,rochers, grotte)
-[ ] Faire des effets de sons
+[X] Faire des effets de sons
 [X] Faire de la musique v1
 [ ] Transformer l'aide à la manière d'un tableau de crochet accroché au mur
 Ajouter du juicy
@@ -41,17 +41,17 @@ Ajouter du juicy
 
 [X] gérer les collisions/obstacle
 [X] augmenter le score
-[ ] Gérer des vies
-[ ] Finir le niveau quand toutes les cibles ont été atteintes
-[ ] Gérer un affichage juicy des collisions
-[ ] Mieux gérer la rapidité des déplacements et surtout des projectiles
+[X] Gérer des vies
+[X] Finir le niveau quand toutes les cibles ont été atteintes
+[X] Gérer un affichage juicy des collisions
+[X] Mieux gérer la rapidité des déplacements et surtout des projectiles
 [X] faire un game over
 [ ] faire un game over avec un tapouti qui débarque sur la fenêtre
 
 [X] animer le groupe de lemmings
 [X] animer individuellement les lemmings
 
-[ ] faire rebondir sur le sol les projectiles
+[X] faire rebondir sur le sol les projectiles
 [ ] réaliser des explosions
 [X] permettre de multiples particules en parallèles
 
@@ -64,7 +64,7 @@ Ajouter du juicy
 
 ## Dev
 
-[ ] Faire des test unitaires (calcul de la parabole, vecteur d'émission)
+[X] Faire des test unitaires (calcul de la parabole, vecteur d'émission)
 [X] Rendre le code plus propre
 Rendre le code encore plus propre
 [X] mieux comprendre les binds

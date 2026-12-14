@@ -1,7 +1,7 @@
 import { Keyboarder } from './Keyboarder';
 import { AudioManager } from './AudioManager';
 
-export type GameObjectKind = 'character' | 'projectile';
+export type GameObjectKind = 'character' | 'projectile' | 'particle';
 
 export abstract class GameObject {
   name: string = '';
@@ -25,4 +25,5 @@ export interface GameEnv {
   getKeyboarder(): Keyboarder;
   getAudioManager(): AudioManager;
   levelcompleted(): void;
+  outOfAmmunition(): void;
 }

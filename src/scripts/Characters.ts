@@ -1,5 +1,15 @@
-import { GAME_WIDTH, SPRITE_FRAME_COUNT } from './config';
-import { nextProjectilePosition } from './ballistics';
+import {
+  GAME_WIDTH,
+  GRAVITY,
+  GROUND_Y,
+  PROJECTILE_MAX_BOUNCES,
+  PROJECTILE_MAX_DT,
+  PROJECTILE_RESTITUTION,
+  PROJECTILE_TIME_SCALE,
+  SPRITE_FRAME_COUNT,
+  TOP_Y,
+} from './config';
+import { stepProjectile } from './ballistics';
 import { logger } from './logger';
 import { JsonCharacter } from './JsonLevelType';
 import { GameEnv, GameObject } from './GameObject';
@@ -95,39 +105,33 @@ export class Character extends GameObject {
 }
 
 /**
- * Projectile Class that deals with ballistic
+ * Projectile Class that deals with ballistic motion and bounces.
  */
 export class Projectile extends GameObject {
   readonly kind = 'projectile' as const;
-  xNextPosition!: number;
-  yNextPosition!: number;
-  xInitialSpeedVector!: number;
-  yInitialSpeedVector!: number;
-  birthTime: DOMHighResTimeStamp;
-  thrownObjectImagePath!: string;
+  velocityX: number;
+  velocityY: number;
+  bouncesLeft: number = PROJECTILE_MAX_BOUNCES;
   step: number = 0;
   ready: boolean = false;
   collisionDetection: boolean = true;
+  private lastUpdate = -1;
 
   constructor(
     positionX: number,
     positionY: number,
-    xNextPosition: number,
-    yNextPosition: number,
-    xInitialSpeedVector: number,
-    yInitialSpeedVector: number,
+    velocityX: number,
+    velocityY: number,
     thrownObjectImagePath: string,
   ) {
     super();
-    this.birthTime = -1;
     this.name = 'projectile-' + Date.now().toString();
     this.zIndex = '20';
     this.positionX = positionX;
     this.positionY = positionY;
-    this.xNextPosition = xNextPosition;
-    this.yNextPosition = yNextPosition;
-    this.xInitialSpeedVector = xInitialSpeedVector;
-    this.yInitialSpeedVector = yInitialSpeedVector;
+    this.velocityX = velocityX;
+    // The launch speed is given as an upward value; screen Y grows downwards.
+    this.velocityY = -velocityY;
     this.initialize(thrownObjectImagePath);
   }
 
@@ -137,46 +141,85 @@ export class Projectile extends GameObject {
       this.ready = true;
       logger.debug('INFO: fish image onload done');
     };
-    this.thrownObjectImagePath = thrownObjectImagePath;
     this.image.src = thrownObjectImagePath;
   }
 
   update(timeStamp: DOMHighResTimeStamp) {
-    if (this.birthTime === -1) {
-      this.birthTime = timeStamp;
-    }
-    const currentTime = (timeStamp - this.birthTime) / 50;
     if (!this.ready) {
       return;
     }
-    if (
-      this.yNextPosition < -100 ||
-      this.yNextPosition > 550 ||
-      this.xNextPosition > GAME_WIDTH ||
-      this.xNextPosition < 0
-    ) {
-      this.ready = false;
-      this.outOfGame = true;
+    if (this.lastUpdate === -1) {
+      this.lastUpdate = timeStamp;
       return;
     }
-    this.positionX = this.xNextPosition;
-    this.positionY = this.yNextPosition;
-    const next = nextProjectilePosition({
-      x: this.positionX,
-      y: this.positionY,
-      velocityX: this.xInitialSpeedVector,
-      velocityY: this.yInitialSpeedVector,
-      time: currentTime,
-    });
-    this.xNextPosition = next.x;
-    this.yNextPosition = next.y;
+    const dt = Math.min(
+      Math.max((timeStamp - this.lastUpdate) / PROJECTILE_TIME_SCALE, 0),
+      PROJECTILE_MAX_DT,
+    );
+    this.lastUpdate = timeStamp;
+
+    const next = stepProjectile(
+      {
+        x: this.positionX,
+        y: this.positionY,
+        velocityX: this.velocityX,
+        velocityY: this.velocityY,
+      },
+      dt,
+      GRAVITY,
+    );
+    this.positionX = next.x;
+    this.positionY = next.y;
+    this.velocityX = next.velocityX;
+    this.velocityY = next.velocityY;
+
+    this.bounceOffBounds();
     this.step += 1;
     if (this.step >= SPRITE_FRAME_COUNT) this.step -= SPRITE_FRAME_COUNT;
   }
 
+  /** Reflect off a target. Returns false when the projectile is spent. */
+  bounce(): boolean {
+    if (this.outOfGame) {
+      return false;
+    }
+    this.velocityX = -this.velocityX * PROJECTILE_RESTITUTION;
+    this.velocityY = -Math.abs(this.velocityY) * PROJECTILE_RESTITUTION;
+    return this.consumeBounce();
+  }
+
+  private bounceOffBounds() {
+    if (this.positionX < 0) {
+      this.positionX = 0;
+      this.velocityX = Math.abs(this.velocityX) * PROJECTILE_RESTITUTION;
+      this.consumeBounce();
+    } else if (this.positionX > GAME_WIDTH) {
+      this.positionX = GAME_WIDTH;
+      this.velocityX = -Math.abs(this.velocityX) * PROJECTILE_RESTITUTION;
+      this.consumeBounce();
+    }
+
+    if (this.positionY > GROUND_Y) {
+      this.positionY = GROUND_Y;
+      this.velocityY = -Math.abs(this.velocityY) * PROJECTILE_RESTITUTION;
+      this.consumeBounce();
+    } else if (this.positionY < TOP_Y) {
+      this.outOfGame = true;
+    }
+  }
+
+  private consumeBounce(): boolean {
+    this.bouncesLeft -= 1;
+    if (this.bouncesLeft < 0) {
+      this.outOfGame = true;
+      return false;
+    }
+    return true;
+  }
+
   draw(context: CanvasRenderingContext2D) {
     if (this.ready) {
-      this.drawSprite(context, this.xNextPosition, this.yNextPosition, 2, Math.floor(this.step));
+      this.drawSprite(context, this.positionX, this.positionY, 2, Math.floor(this.step));
     }
   }
 

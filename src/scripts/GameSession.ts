@@ -1,4 +1,5 @@
 import { AudioManager } from './AudioManager';
+import { STARTING_LIVES } from './config';
 import { GameEnvironment } from './gameEnvironment';
 import { Keyboarder } from './Keyboarder';
 import { JsonLevel } from './JsonLevelType';
@@ -15,12 +16,13 @@ function getGameElement(): Element {
 }
 
 /**
- * Owns level progression. Keeping this out of the module-level state in
- * Apps.ts makes the session explicit and gives it a proper lifetime.
+ * Owns level progression. Keeping this out of module-level state in Apps.ts
+ * makes the session explicit and gives it a proper lifetime.
  */
 export class GameSession {
   private levelIndex = 0;
-  private currentScore = 0;
+  private lives = STARTING_LIVES;
+  private levelStartScore = 0;
   private score: ScoreBoard;
   private readonly keyboarder = new Keyboarder();
   private readonly audioManager = new AudioManager();
@@ -33,9 +35,11 @@ export class GameSession {
       throw new Error('GameSession requires at least one level');
     }
     this.levels = levels;
-    this.score = new ScoreBoard(this.currentScore);
+    this.score = new ScoreBoard(this.levelStartScore);
     this.gameElement = getGameElement();
     this.gameElement.addEventListener('nextLevel', this.onNextLevel);
+    this.gameElement.addEventListener('levelFailed', this.onLevelFailed);
+    this.gameElement.addEventListener('resetGame', this.onResetGame);
   }
 
   start(): void {
@@ -48,19 +52,22 @@ export class GameSession {
 
   destroy(): void {
     this.gameElement.removeEventListener('nextLevel', this.onNextLevel);
+    this.gameElement.removeEventListener('levelFailed', this.onLevelFailed);
+    this.gameElement.removeEventListener('resetGame', this.onResetGame);
     this.keyboarder.destructor();
     this.audioManager.stopLoop();
   }
 
   private startLevel(index: number): void {
     this.levelIndex = index;
+    this.score.setLives(this.lives);
+    this.levelStartScore = this.score.getScore();
     new GameEnvironment(this.levels[index], this.score, this.keyboarder, this.audioManager, index);
   }
 
   private readonly onNextLevel = (event: Event) => {
     const levelIndex = (<CustomEvent<number>>event).detail;
     if (levelIndex !== this.levelIndex) {
-      // Stale event from an environment that is no longer current.
       logger.warn(
         `[GameSession] Ignoring nextLevel event for level ${levelIndex} while on level ${this.levelIndex}`,
       );
@@ -70,6 +77,23 @@ export class GameSession {
     this.advance();
   };
 
+  private readonly onLevelFailed = (event: Event) => {
+    const levelIndex = (<CustomEvent<number>>event).detail;
+    if (levelIndex !== this.levelIndex) {
+      logger.warn(
+        `[GameSession] Ignoring levelFailed event for level ${levelIndex} while on level ${this.levelIndex}`,
+      );
+      return;
+    }
+    event.stopImmediatePropagation();
+    this.failLevel();
+  };
+
+  private readonly onResetGame = (event: Event) => {
+    event.stopImmediatePropagation();
+    this.reset();
+  };
+
   private advance(): void {
     const nextIndex = this.levelIndex + 1;
     if (nextIndex >= this.levels.length) {
@@ -77,11 +101,38 @@ export class GameSession {
       return;
     }
 
-    this.currentScore = this.score.getScore();
+    const nextScore = this.score.getScore();
     this.gameElement.replaceChildren();
     this.audioManager.stopLoop();
     this.keyboarder.reinitialize();
-    this.score = new ScoreBoard(this.currentScore);
+    this.score = new ScoreBoard(nextScore);
     this.startLevel(nextIndex);
+  }
+
+  private failLevel(): void {
+    this.lives -= 1;
+    if (this.lives <= 0) {
+      this.score.setLives(0);
+      this.score.displayGameOver();
+      return;
+    }
+    this.restartLevel();
+  }
+
+  private restartLevel(): void {
+    this.gameElement.replaceChildren();
+    this.audioManager.stopLoop();
+    this.keyboarder.reinitialize();
+    this.score = new ScoreBoard(this.levelStartScore);
+    this.startLevel(this.levelIndex);
+  }
+
+  private reset(): void {
+    this.lives = STARTING_LIVES;
+    this.gameElement.replaceChildren();
+    this.audioManager.stopLoop();
+    this.keyboarder.reinitialize();
+    this.score = new ScoreBoard(0);
+    this.startLevel(0);
   }
 }

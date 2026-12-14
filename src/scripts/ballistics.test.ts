@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeVelocity, degToRad, nextProjectilePosition } from './ballistics';
+import { computeVelocity, degToRad, stepProjectile } from './ballistics';
 
 describe('degToRad', () => {
   it('converts degrees to radians', () => {
@@ -33,29 +33,33 @@ describe('computeVelocity', () => {
   });
 });
 
-describe('nextProjectilePosition', () => {
-  it('returns the start position at t=0', () => {
-    expect(
-      nextProjectilePosition({ x: 100, y: 200, velocityX: 10, velocityY: 20, time: 0 }),
-    ).toEqual({ x: 100, y: 200 });
-  });
-
-  it('applies horizontal speed', () => {
-    expect(
-      nextProjectilePosition({ x: 100, y: 200, velocityX: 10, velocityY: 0, time: 2 }),
-    ).toEqual({ x: 120, y: 220 });
-  });
-
-  it('applies gravity and upward speed', () => {
-    expect(nextProjectilePosition({ x: 0, y: 200, velocityX: 0, velocityY: 10, time: 1 })).toEqual({
-      x: 0,
-      y: 195,
+describe('stepProjectile', () => {
+  it('does not move at dt=0', () => {
+    expect(stepProjectile({ x: 100, y: 200, velocityX: 10, velocityY: -20 }, 0, 10)).toEqual({
+      x: 100,
+      y: 200,
+      velocityX: 10,
+      velocityY: -20,
     });
   });
 
-  it('rounds to whole pixels', () => {
-    expect(nextProjectilePosition({ x: 100, y: 0, velocityX: 3, velocityY: 0, time: 0.5 })).toEqual(
-      { x: 102, y: 1 },
-    );
+  it('applies horizontal velocity', () => {
+    const next = stepProjectile({ x: 100, y: 200, velocityX: 10, velocityY: 0 }, 2, 0);
+    expect(next.x).toBe(120);
+    expect(next.y).toBe(200);
+  });
+
+  it('applies gravity and upward speed', () => {
+    const next = stepProjectile({ x: 0, y: 200, velocityX: 0, velocityY: -10 }, 1, 10);
+    expect(next.y).toBeCloseTo(195);
+    expect(next.velocityY).toBeCloseTo(0);
+  });
+
+  it('accumulates vertical velocity over steps', () => {
+    let state = { x: 0, y: 0, velocityX: 0, velocityY: 0 };
+    state = stepProjectile(state, 1, 10);
+    state = stepProjectile(state, 1, 10);
+    expect(state.velocityY).toBe(20);
+    expect(state.y).toBe(20);
   });
 });

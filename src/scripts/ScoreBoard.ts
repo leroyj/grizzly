@@ -1,4 +1,4 @@
-import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import { GAME_HEIGHT, GAME_WIDTH, STARTING_LIVES } from './config';
 import { formatScore } from './formatting';
 import { logger } from './logger';
 
@@ -7,12 +7,14 @@ export class ScoreBoard {
   private remainingAmmunitions: number;
   private levelName: string;
   private messageDisplayed: string;
+  private lives: number;
 
   constructor(score: number) {
     this.score = score;
     this.remainingAmmunitions = 99;
     this.levelName = 'Ready?';
     this.messageDisplayed = '';
+    this.lives = STARTING_LIVES;
   }
 
   getScore(): number {
@@ -29,6 +31,10 @@ export class ScoreBoard {
 
   setRemainingAmmunition(throwAmmunition: number) {
     this.remainingAmmunitions = throwAmmunition;
+  }
+
+  setLives(lives: number) {
+    this.lives = lives;
   }
 
   private setMessageDisplayed(messageDisplayed: string) {
@@ -61,6 +67,11 @@ export class ScoreBoard {
     logger.debug('-=< ' + this.levelName + ' Completed! >=-');
   }
 
+  displayLevelFailed() {
+    this.setMessageDisplayed('Out of fish!');
+    logger.debug('-> OUT OF FISH! <-');
+  }
+
   draw(context: CanvasRenderingContext2D) {
     const paddedScore = formatScore(this.score);
     context.font = '48px Slackey';
@@ -69,6 +80,8 @@ export class ScoreBoard {
     context.fillText(paddedScore, 20, 60);
     context.strokeText('🐟 ' + this.remainingAmmunitions.toString(), 680, 60);
     context.fillText('🐟 ' + this.remainingAmmunitions.toString(), 680, 60);
+    context.strokeText('❤️ ' + this.lives.toString(), 20, 110);
+    context.fillText('❤️ ' + this.lives.toString(), 20, 110);
     //display levelName
     context.font = '30px Slackey';
     context.fillStyle = 'orange';
@@ -76,6 +89,7 @@ export class ScoreBoard {
     context.fillText(this.levelName, 350, 60);
     if (this.messageDisplayed != '') {
       context.globalAlpha = 0.4;
+      context.beginPath();
       context.rect(0, 0, GAME_WIDTH, GAME_HEIGHT);
       context.fillStyle = 'black';
       context.fill();
@@ -83,8 +97,12 @@ export class ScoreBoard {
       context.font = '36px Slackey';
       context.fillStyle = 'lightgrey';
       context.lineWidth = 3;
-      context.strokeText(this.messageDisplayed, 271, 301);
-      context.fillText(this.messageDisplayed, 270, 300);
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.strokeText(this.messageDisplayed, GAME_WIDTH / 2, GAME_HEIGHT / 2);
+      context.fillText(this.messageDisplayed, GAME_WIDTH / 2, GAME_HEIGHT / 2);
+      context.textAlign = 'start';
+      context.textBaseline = 'alphabetic';
     }
   }
 }

@@ -104,14 +104,15 @@ export class Keyboarder {
         this.keyState.RIGHT = false;
         break;
       case ' ':
-        this.keyState.SPACE = false;
+        // Space is latched until ThrowBalistics consumes it, so a quick tap
+        // is never lost between two animation frames.
         break;
       case 'Esc': // IE/Edge specific value
       case 'Escape':
         this.keyState.ESCAPE = false;
         break;
       case 'Enter':
-        this.keyState.ENTER = false;
+        // Enter is latched until the start screen consumes it.
         break;
       default:
         return; // Quit when this doesn't handle the key event.

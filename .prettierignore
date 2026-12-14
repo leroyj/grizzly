@@ -2,6 +2,7 @@ node_modules
 dist
 dist-ssr
 test-output
+.playwright-mcp
 yarn.lock
 
 # Art / level data are not code.

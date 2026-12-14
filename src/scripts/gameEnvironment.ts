@@ -2,6 +2,7 @@ import {
   GAME_HEIGHT,
   GAME_WIDTH,
   LEVEL_TRANSITION_DELAY_MS,
+  PARTICLE_COUNT,
   SPRITE_FRAME_COUNT,
   TARGET_FPS,
 } from './config';
@@ -9,10 +10,13 @@ import { logger } from './logger';
 import { AudioManager } from './AudioManager';
 import { boxesOverlap, spriteBox } from './collision';
 import { JsonLevel } from './JsonLevelType';
-import { Character } from './Characters';
+import { Character, Projectile } from './Characters';
+import { Particle } from './Particle';
 import { ScoreBoard } from './ScoreBoard';
 import { Keyboarder } from './Keyboarder';
 import { GameEnv, GameObject } from './GameObject';
+
+type EndReason = 'completed' | 'failed';
 
 function getGameElement(): Element {
   return (
@@ -30,11 +34,14 @@ export class GameEnvironment implements GameEnv {
   private readonly context: CanvasRenderingContext2D;
   private reqId: number = 0;
   private scoreBoard: ScoreBoard;
-  private levelCompleted: boolean;
   private levelEndSound: string;
+  private readonly levelSound: string;
   private remainingAmmunitions: number;
   private levelIndex: number;
   private readonly audioManager: AudioManager;
+  private remainingTargets = 0;
+  private pendingFailure = false;
+  private endReason: EndReason | null = null;
 
   constructor(
     level: JsonLevel,
@@ -43,7 +50,6 @@ export class GameEnvironment implements GameEnv {
     audioManager: AudioManager,
     levelIndex: number,
   ) {
-    this.levelCompleted = false;
     this.keyboarder = keyboarder;
     this.remainingAmmunitions = 99;
     this.scoreBoard = score;
@@ -67,7 +73,7 @@ export class GameEnvironment implements GameEnv {
     score.setRemainingAmmunition(this.remainingAmmunitions);
     this.loadCharacters(level);
     this.loadCharactersImages();
-    this.audioManager.playLoop(level.levelSound);
+    this.levelSound = level.levelSound;
     this.levelEndSound = level.levelEndSound;
   }
 
@@ -77,8 +83,17 @@ export class GameEnvironment implements GameEnv {
       logger.debug('[loadCharacters] current Character: ' + character.name);
       const newCharacter: Character = new Character(character, this);
       this.gameObjectList.push(newCharacter);
+      if (newCharacter.collisionDetection && newCharacter.pointsToScore > 0) {
+        this.remainingTargets += 1;
+      }
     });
-    logger.debug('[loadCharacters] Loaded ' + this.gameObjectList.length + ' Characters!');
+    logger.debug(
+      '[loadCharacters] Loaded ' +
+        this.gameObjectList.length +
+        ' Characters (' +
+        this.remainingTargets +
+        ' targets)!',
+    );
   }
 
   private loadCharactersImages() {
@@ -110,6 +125,8 @@ export class GameEnvironment implements GameEnv {
         this.canvas.dataset.ready = 'false';
         this.keyboarder.reinitialize();
         this.scoreBoard.resetMessageDisplayed();
+        // Start music from the user gesture so autoplay policy allows it.
+        this.audioManager.playLoop(this.levelSound);
         this.initialize();
         return;
       }
@@ -125,18 +142,27 @@ export class GameEnvironment implements GameEnv {
     let then = startTime;
 
     const animate = (timestamp: DOMHighResTimeStamp) => {
-      const elapsedTime = timestamp - then;
-      if (this.keyboarder.keyState.ESCAPE || this.levelCompleted) {
+      if (this.keyboarder.keyState.ESCAPE) {
         window.cancelAnimationFrame(this.reqId);
-        this.scoreBoard.displayLevelCompleted();
         this.audioManager.stopLoop();
-        this.audioManager.playOnce(this.levelEndSound);
-        // Show the completion banner before moving on.
+        getGameElement().dispatchEvent(new CustomEvent('resetGame'));
+        return;
+      }
+
+      if (this.endReason) {
+        window.cancelAnimationFrame(this.reqId);
+        this.audioManager.stopLoop();
+        const reason = this.endReason;
+        if (reason === 'completed') {
+          this.scoreBoard.displayLevelCompleted();
+          this.audioManager.playOnce(this.levelEndSound);
+        } else {
+          this.scoreBoard.displayLevelFailed();
+        }
         this.draw();
         window.setTimeout(() => {
-          const event = new CustomEvent('nextLevel', { detail: this.levelIndex });
-          getGameElement().dispatchEvent(event);
-          // On the last level the canvas is still mounted: draw "Game Over".
+          const eventName = reason === 'completed' ? 'nextLevel' : 'levelFailed';
+          getGameElement().dispatchEvent(new CustomEvent(eventName, { detail: this.levelIndex }));
           if (this.canvas.isConnected) {
             this.draw();
           }
@@ -146,6 +172,7 @@ export class GameEnvironment implements GameEnv {
 
       const currentTime = timestamp - startTime;
       this.reqId = requestAnimationFrame(animate);
+      const elapsedTime = timestamp - then;
       if (elapsedTime > fpsInterval) {
         then = timestamp - (elapsedTime % fpsInterval);
         this.update(currentTime);
@@ -157,27 +184,56 @@ export class GameEnvironment implements GameEnv {
   }
 
   private update(currentTime: DOMHighResTimeStamp) {
-    const projectileList: GameObject[] = [];
+    const projectileList: Projectile[] = [];
     const characterList: Character[] = [];
     this.gameObjectList.forEach((currentObject) => {
       currentObject.update(currentTime);
       if (currentObject.kind === 'projectile') {
-        projectileList.push(currentObject);
-      } else {
+        projectileList.push(currentObject as Projectile);
+      } else if (currentObject.kind === 'character') {
         characterList.push(currentObject as Character);
       }
     });
 
     projectileList.forEach((currentProjectile) => {
       characterList.forEach((currentCharacter) => {
-        if (this.isColliding(currentProjectile, currentCharacter)) {
-          this.scoreBoard.addPoints(currentCharacter.pointsToScore);
-          currentProjectile.outOfGame = true;
-          currentCharacter.outOfGame = true;
-          this.cleanUpObjectList();
+        if (currentProjectile.outOfGame || currentCharacter.outOfGame) {
+          return;
         }
+        if (!this.isColliding(currentProjectile, currentCharacter)) {
+          return;
+        }
+
+        this.scoreBoard.addPoints(currentCharacter.pointsToScore);
+        currentCharacter.outOfGame = true;
+        if (currentCharacter.pointsToScore > 0) {
+          this.remainingTargets -= 1;
+          this.spawnCollisionParticles(currentCharacter);
+          this.audioManager.playCollision();
+          if (this.remainingTargets <= 0) {
+            this.levelcompleted();
+          }
+        }
+        currentProjectile.bounce();
       });
     });
+
+    this.cleanUpObjectList();
+    if (this.pendingFailure && !this.hasActiveProjectiles()) {
+      this.endReason = 'failed';
+    }
+  }
+
+  private hasActiveProjectiles(): boolean {
+    return this.gameObjectList.some((gameObject) => gameObject.kind === 'projectile');
+  }
+
+  private spawnCollisionParticles(character: Character) {
+    const centerX = character.positionX + character.image.width / SPRITE_FRAME_COUNT / 2;
+    const centerY = character.positionY + character.image.height / 2;
+    for (let index = 0; index < PARTICLE_COUNT; index += 1) {
+      this.gameObjectList.push(new Particle(centerX, centerY));
+    }
   }
 
   private draw() {
@@ -207,7 +263,17 @@ export class GameEnvironment implements GameEnv {
   }
 
   levelcompleted(): void {
-    this.levelCompleted = true;
+    this.pendingFailure = false;
+    this.endReason = 'completed';
+  }
+
+  outOfAmmunition(): void {
+    if (this.hasActiveProjectiles()) {
+      // Let the fish already in flight resolve first: they may still win.
+      this.pendingFailure = true;
+      return;
+    }
+    this.endReason = 'failed';
   }
 
   setremainingAmmunitions(remainingAmmunitions: number): void {

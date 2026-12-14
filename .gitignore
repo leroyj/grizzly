@@ -4,6 +4,7 @@ dist
 dist-ssr
 *.local
 test-output
+.playwright-mcp
 
 # Local environment / secrets
 .env

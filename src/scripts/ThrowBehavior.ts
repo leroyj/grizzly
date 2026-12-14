@@ -1,5 +1,6 @@
 import { Projectile } from './Characters';
 import { computeVelocity } from './ballistics';
+import { MAX_POWER, MIN_POWER, powerBarEndX } from './aiming';
 import { GameEnv } from './GameObject';
 import { Keyboarder } from './Keyboarder';
 import { AudioManager } from './AudioManager';
@@ -143,7 +144,7 @@ export class ThrowBalistics implements ThrowBehavior {
     context.strokeStyle = 'Red';
     context.lineCap = 'round';
     context.lineWidth = 10;
-    context.lineTo(30 + (this.powerAsNormOfVelocityVector - 14.9) * 20, 550);
+    context.lineTo(powerBarEndX(this.powerAsNormOfVelocityVector), 550);
     context.stroke();
     context.restore();
   }
@@ -180,20 +181,20 @@ export class ThrowBalistics implements ThrowBehavior {
   }
 
   private powerUp() {
-    if (this.powerAsNormOfVelocityVector < 30) {
+    if (this.powerAsNormOfVelocityVector < MAX_POWER) {
       this.powerAsNormOfVelocityVector += 0.1;
     }
   }
 
   private powerDown() {
-    if (this.powerAsNormOfVelocityVector > 15) {
+    if (this.powerAsNormOfVelocityVector > MIN_POWER) {
       this.powerAsNormOfVelocityVector -= 0.1;
     }
   }
 
   throwProjectile() {
     if (this.remainingAmmunitions < 1) {
-      this.gameEnv.levelcompleted();
+      this.gameEnv.outOfAmmunition();
       return;
     }
     const cFire = new Date().valueOf();
@@ -201,8 +202,6 @@ export class ThrowBalistics implements ThrowBehavior {
       this.loadThrowSound();
       this.gameEnv.addGameObjectToList(
         new Projectile(
-          this.positionX,
-          this.positionY,
           this.positionX,
           this.positionY,
           this.xInitialVelocityVector,
