@@ -4,7 +4,27 @@
 
 ## Demo
 
-You can play the game by visiting the [demo website](http://grizzly.djoo.org/)!
+You can play the game by visiting the [demo website](https://grizzly.djoo.org/)!
+
+## Development
+
+Requirements: Node `>=22.12` (see `.nvmrc`) and Yarn 1.x.
+
+```bash
+yarn install          # install dependencies (lockfile is committed)
+yarn dev              # dev server on http://localhost:5173
+yarn typecheck        # TypeScript, no emit
+yarn test:unit        # Vitest unit tests
+yarn test             # starts Vite, runs Cucumber/Selenium (headless Chrome)
+yarn build            # type-check + production bundle in dist/
+```
+
+`yarn test` uses Selenium Manager, so no chromedriver install is needed. Set
+`HEADED=1` to watch the browser.
+
+Deployment security (AWS OIDC role, HTTPS, security headers) is documented in
+[`docs/deployment-security.md`](docs/deployment-security.md).
+
 
 ## Intent
 

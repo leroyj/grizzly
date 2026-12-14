@@ -12,8 +12,6 @@ export abstract class GameObject {
 //    abstract initialize():void;
     abstract update(currentTime:DOMHighResTimeStamp):void;
     abstract draw():void;
-    //FIXME: avoid to deactivate the ts checker
-    //@ts-ignore
     createContext():CanvasRenderingContext2D {
         const canvas = document.createElement('canvas');
         canvas.id = this.name;

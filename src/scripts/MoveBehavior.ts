@@ -74,11 +74,30 @@ export class MoveFromTopToGround implements MoveBehavior {
     }
 }
 
-export const MoveBehaviorStore: any = {
-    MoveNot,
-    MoveRightLeft,
-    MoveByBounce,
-    MoveByBounceRightLeft,
-    MoveFromRightToleft,
-    MoveFromTopToGround
+/**
+ * Registry of available move behaviors, keyed by the name used in level JSON.
+ * Using a Map avoids prototype-key lookups (e.g. "__proto__", "toString")
+ * resolving to inherited object members.
+ */
+const moveBehaviorFactories = new Map<string, () => MoveBehavior>([
+    ['MoveNot', () => new MoveNot()],
+    ['MoveRightLeft', () => new MoveRightLeft()],
+    ['MoveByBounce', () => new MoveByBounce()],
+    ['MoveByBounceRightLeft', () => new MoveByBounceRightLeft()],
+    ['MoveFromRightToleft', () => new MoveFromRightToleft()],
+    ['MoveFromTopToGround', () => new MoveFromTopToGround()],
+]);
+
+export function createMoveBehavior(name: string): MoveBehavior {
+    const factory = moveBehaviorFactories.get(name);
+    if (!factory) {
+        throw new Error(
+            `[MoveBehavior] Unknown move behavior '${name}'. Known behaviors: ${[...moveBehaviorFactories.keys()].join(', ')}`
+        );
+    }
+    return factory();
+}
+
+export function hasMoveBehavior(name: string): boolean {
+    return moveBehaviorFactories.has(name);
 }

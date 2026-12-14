@@ -12,14 +12,14 @@ export class GameEnvironment implements GameEnv{
   private levelCompleted:boolean;
   private levelEndSound:string;
   private remainingAmmunitions:number;
-  private levelName:string;
+  private levelIndex:number;
 
-  constructor(level:JsonLevel, score:ScoreBoard, keyboarder:Keyboarder) {
+  constructor(level:JsonLevel, score:ScoreBoard, keyboarder:Keyboarder, levelIndex:number) {
     this.levelCompleted=false;
     this.keyboarder=keyboarder?? (() => {throw new Error("ERROR: No keyboarder available")})();
     this.remainingAmmunitions=99;
     this.scoreBoard = score?? (() => {throw new Error("ERROR: No score available")})();
-    this.levelName = level.levelName;
+    this.levelIndex = levelIndex;
     score.setlevelName(level.levelName);
     score.setRemainingAmmunition(this.remainingAmmunitions);
     this.loadCharacters(level);
@@ -60,12 +60,18 @@ export class GameEnvironment implements GameEnv{
     sound.loop     = true;
     sound.volume = 0.5;
     sound.src      = levelSoundsrc;
-    document.getElementById('music-player')!.appendChild(sound);    
+    const musicPlayerElement = document.getElementById('music-player');
+    if (!musicPlayerElement) {
+      throw new Error("ERROR: No music-player Element in HTML page");
+    }
+    musicPlayerElement.appendChild(sound);
   }
 
   private stopSound () {
-    let sound=document.getElementById('audio-player') as HTMLAudioElement?? (() => {throw new Error("ERROR: No audio-player available")})();
-    sound.pause();
+    const sound = document.getElementById('audio-player');
+    if (sound instanceof HTMLAudioElement) {
+      sound.pause();
+    }
   }
 
   private loadEndSound (){
@@ -114,7 +120,7 @@ export class GameEnvironment implements GameEnv{
         this.scoreBoard.displayLevelCompleted();
         this.stopSound();
         this.loadEndSound();
-        const event = new CustomEvent('nextLevel', { detail: this.levelName });
+        const event = new CustomEvent('nextLevel', { detail: this.levelIndex });
         const gameElement:Element = document.getElementById('game') ?? (() => {throw new Error("ERROR: No game Element in HTML page")})();
         gameElement.dispatchEvent(event);      
       }

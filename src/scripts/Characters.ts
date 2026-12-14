@@ -1,8 +1,7 @@
 import { JsonCharacter } from "./JsonLevelType";
 import { GameEnv, GameObject } from "./GameObject";
-import { MoveBehavior } from "./MoveBehavior";
-import { ThrowBehavior } from "./ThrowBehavior";
-import { MoveDynamicClass,ThrowDynamicClass } from "./DynamicClass";
+import { createMoveBehavior, MoveBehavior } from "./MoveBehavior";
+import { createThrowBehavior, ThrowBehavior } from "./ThrowBehavior";
 
 /**
  * Character Class (grizzly, lemmings...)
@@ -34,30 +33,17 @@ export class Character extends GameObject {
         this.collisionDetection=character.collisionDetection;
         this.pointsToScore=character.pointsToScore;
 
+        this.moveBehavior = createMoveBehavior(character.moveBehavior);
+        this.throwBehavior = createThrowBehavior(character.throwBehavior, {
+            positionX: this.positionX,
+            positionY: this.positionY + 100,
+            angle: character.throwAngle,
+            power: character.throwPower,
+            thrownObjectImagePath: character.thrownObjectImagePath,
+            throwAmmunition: character.throwAmmunition,
+            gameEnv,
+        });
 
-        try {
-            this.moveBehavior = new MoveDynamicClass(character.moveBehavior, '');
-            console.debug(`[Character.constructor] Type of moveBehavior : ${this.moveBehavior.constructor['name']}`);
-            console.debug(this.moveBehavior);
-        } catch (e) {
-            console.error(e);
-        }
-
-        try {
-            this.throwBehavior = new ThrowDynamicClass(
-                character.throwBehavior, 
-                this.positionX, 
-                this.positionY+100, 
-                character.throwAngle, 
-                character.throwPower, 
-                character.thrownObjectImagePath, 
-                character.throwAmmunition,
-                gameEnv);
-            console.debug(`[Character.constructor] Type of throwBehavior : ${this.throwBehavior.constructor['name']}`);
-            console.debug(this.throwBehavior);
-        } catch (e) {
-            console.error(e);
-        }
         this.image=new Image();
         this.image.src=character.imagePath; // with character images
     }

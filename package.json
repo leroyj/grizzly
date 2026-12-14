@@ -1,21 +1,39 @@
 {
   "name": "grizzly",
   "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "test": "cucumber-js --format html:test-output/report.html",
     "dev": "vite",
     "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-e2e.mjs",
+    "test:unit": "vitest run",
+    "test:e2e": "node scripts/run-e2e.mjs",
     "preview": "vite preview",
-    "deploy": "aws s3 rm --recursive s3://grizzly.djoo.org/ && aws s3 cp --recursive dist s3://grizzly.djoo.org/",
+    "deploy": "aws s3 sync dist s3://grizzly.djoo.org/ --delete",
     "build-deploy": "yarn build && yarn deploy"
   },
   "devDependencies": {
-    "@cucumber/cucumber": "^11.3.0",
-    "chai": "^5.2.0",
-    "chromedriver": "^137.0.1",
-    "selenium-webdriver": "^4.1.1",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.6"
+    "@cucumber/cucumber": "^13.3.0",
+    "chai": "^6.3.0",
+    "selenium-webdriver": "^4.55.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  },
+  "resolutions": {
+    "picomatch": "^4.0.4",
+    "cross-spawn": "^7.1.1",
+    "vite/rollup": "^4.59.0",
+    "vite/postcss": "^8.5.23",
+    "postcss/nanoid": "^3.3.18",
+    "postcss/source-map-js": "^1.2.2",
+    "yaml": "^2.8.3",
+    "diff": "^4.0.4"
   },
   "dependencies": {},
   "volta": {

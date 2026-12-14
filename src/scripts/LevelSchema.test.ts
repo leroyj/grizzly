@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import level1 from '../levels/level1.json';
+import level2 from '../levels/level2.json';
+import level3 from '../levels/level3.json';
+import level4 from '../levels/level4.json';
+import { validateLevel } from './LevelSchema';
+
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+
+const asMutableLevel = (level: unknown) =>
+  clone(level) as unknown as { characterList: Array<Record<string, unknown>> };
+
+describe('validateLevel', () => {
+  it('accepts every bundled level', () => {
+    for (const [index, level] of [level1, level2, level3, level4].entries()) {
+      const validated = validateLevel(level, `level${index + 1}`);
+      expect(validated.characterList.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('rejects an unknown move behavior, including prototype keys', () => {
+    for (const name of ['__proto__', 'constructor', 'toString', 'FlyAway']) {
+      const level = asMutableLevel(level1);
+      level.characterList[1].moveBehavior = name;
+      expect(() => validateLevel(level)).toThrow(/unknown move behavior/i);
+    }
+  });
+
+  it('rejects an unknown throw behavior', () => {
+    const level = asMutableLevel(level1);
+    level.characterList[1].throwBehavior = 'constructor';
+    expect(() => validateLevel(level)).toThrow(/unknown throw behavior/i);
+  });
+
+  it('rejects an image path that is not a site-relative asset', () => {
+    for (const path of ['javascript:alert(1)', 'https://evil.example/x.png', '/x.svg?q=1']) {
+      const level = asMutableLevel(level1);
+      level.characterList[1].imagePath = path;
+      expect(() => validateLevel(level)).toThrow(/asset path/i);
+    }
+  });
+
+  it('rejects a missing required field', () => {
+    const level = asMutableLevel(level1);
+    delete level.characterList[1].name;
+    expect(() => validateLevel(level)).toThrow(/name/);
+  });
+
+  it('rejects a malformed character list', () => {
+    const level = clone(level1) as unknown as Record<string, unknown>;
+    level['characterList'] = [];
+    expect(() => validateLevel(level)).toThrow(/characterList/);
+  });
+
+  it('rejects non-object input', () => {
+    expect(() => validateLevel(null)).toThrow(/object/i);
+    expect(() => validateLevel('level')).toThrow(/object/i);
+  });
+});

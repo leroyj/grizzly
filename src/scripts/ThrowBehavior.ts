@@ -203,7 +203,53 @@ export class ThrowBalistics extends GameObject implements ThrowBehavior{
 
 }
 
-export const ThrowBehaviorStore: any = {
-    ThrowNot,
-    ThrowBalistics
+export type ThrowBehaviorArgs = {
+    positionX: number;
+    positionY: number;
+    angle: number;
+    power: number;
+    thrownObjectImagePath: string;
+    throwAmmunition: number;
+    gameEnv: GameEnv;
+};
+
+type ThrowBehaviorFactory = (args: ThrowBehaviorArgs) => ThrowBehavior;
+
+/**
+ * Registry of available throw behaviors, keyed by the name used in level JSON.
+ * A Map is used so inherited object keys can never be resolved as behaviors.
+ */
+const throwBehaviorFactories = new Map<string, ThrowBehaviorFactory>([
+    ['ThrowNot', (args) => new ThrowNot(
+        args.positionX,
+        args.positionY,
+        args.angle,
+        args.power,
+        args.thrownObjectImagePath,
+        args.throwAmmunition,
+        args.gameEnv,
+    )],
+    ['ThrowBalistics', (args) => new ThrowBalistics(
+        args.positionX,
+        args.positionY,
+        args.angle,
+        args.power,
+        args.thrownObjectImagePath,
+        args.throwAmmunition,
+        args.gameEnv,
+    )],
+]);
+
+export function createThrowBehavior(name: string, args: ThrowBehaviorArgs): ThrowBehavior {
+    const factory = throwBehaviorFactories.get(name);
+    if (!factory) {
+        throw new Error(
+            `[ThrowBehavior] Unknown throw behavior '${name}'. Known behaviors: ${[...throwBehaviorFactories.keys()].join(', ')}`
+        );
+    }
+    return factory(args);
+}
+
+export function hasThrowBehavior(name: string): boolean {
+    return throwBehaviorFactories.has(name);
 }

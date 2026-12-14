@@ -4,3 +4,8 @@ dist
 dist-ssr
 *.local
 test-output
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
