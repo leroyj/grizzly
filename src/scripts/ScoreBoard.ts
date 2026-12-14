@@ -9,6 +9,7 @@ export class ScoreBoard {
   private messageDisplayed: string;
   private lives: number;
   private hint: string;
+  private wind: number;
 
   constructor(score: number) {
     this.score = score;
@@ -17,6 +18,7 @@ export class ScoreBoard {
     this.messageDisplayed = '';
     this.lives = STARTING_LIVES;
     this.hint = '';
+    this.wind = 0;
   }
 
   getScore(): number {
@@ -37,6 +39,10 @@ export class ScoreBoard {
 
   setLives(lives: number) {
     this.lives = lives;
+  }
+
+  setWind(wind: number) {
+    this.wind = wind;
   }
 
   setHint(hint: string) {
@@ -88,6 +94,13 @@ export class ScoreBoard {
     context.fillText('🐟 ' + this.remainingAmmunitions.toString(), 680, 60);
     context.strokeText('❤️ ' + this.lives.toString(), 20, 110);
     context.fillText('❤️ ' + this.lives.toString(), 20, 110);
+    if (this.wind !== 0) {
+      const direction = this.wind < 0 ? '←' : '→';
+      context.font = '24px Slackey';
+      context.fillStyle = 'orange';
+      context.strokeText('💨 ' + direction, 680, 110);
+      context.fillText('💨 ' + direction, 680, 110);
+    }
     //display levelName
     context.textAlign = 'center';
     context.font = '26px Slackey';

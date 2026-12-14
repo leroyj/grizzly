@@ -40,6 +40,7 @@ export class GameEnvironment implements GameEnv {
   private remainingAmmunitions: number;
   private levelIndex: number;
   private readonly audioManager: AudioManager;
+  private readonly wind: number;
   private remainingTargets = 0;
   private pendingFailure = false;
   private endReason: EndReason | null = null;
@@ -57,6 +58,7 @@ export class GameEnvironment implements GameEnv {
     this.scoreBoard = score;
     this.levelIndex = levelIndex;
     this.audioManager = audioManager;
+    this.wind = level.wind ?? 0;
 
     this.canvas = document.createElement('canvas');
     this.canvas.id = 'game-canvas';
@@ -72,6 +74,7 @@ export class GameEnvironment implements GameEnv {
       })();
 
     score.setlevelName(level.levelName);
+    score.setWind(this.wind);
     score.setRemainingAmmunition(this.remainingAmmunitions);
     this.loadCharacters(level);
     this.loadCharactersImages();
@@ -288,6 +291,10 @@ export class GameEnvironment implements GameEnv {
 
   getAudioManager(): AudioManager {
     return this.audioManager;
+  }
+
+  getWind(): number {
+    return this.wind;
   }
 
   levelcompleted(): void {

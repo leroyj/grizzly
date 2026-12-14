@@ -35,6 +35,7 @@ export interface GameEnv {
   setremainingAmmunitions(throwAmmunition: number): void;
   getKeyboarder(): Keyboarder;
   getAudioManager(): AudioManager;
+  getWind(): number;
   levelcompleted(): void;
   outOfAmmunition(): void;
 }

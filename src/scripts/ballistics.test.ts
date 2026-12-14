@@ -62,4 +62,10 @@ describe('stepProjectile', () => {
     expect(state.velocityY).toBe(20);
     expect(state.y).toBe(20);
   });
+
+  it('applies horizontal wind acceleration', () => {
+    const next = stepProjectile({ x: 0, y: 0, velocityX: 10, velocityY: 0 }, 2, 0, 1);
+    expect(next.x).toBe(22);
+    expect(next.velocityX).toBe(12);
+  });
 });

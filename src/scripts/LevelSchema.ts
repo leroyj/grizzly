@@ -42,6 +42,21 @@ function readBoolean(source: Record<string, unknown>, key: string, context: stri
   return value;
 }
 
+function readOptionalNumber(
+  source: Record<string, unknown>,
+  key: string,
+  context: string,
+): number | undefined {
+  const value = source[key];
+  if (value === undefined) {
+    return undefined;
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    fail(`${context}.${key} must be a finite number`);
+  }
+  return value;
+}
+
 function readAssetPath(
   source: Record<string, unknown>,
   key: string,
@@ -118,6 +133,7 @@ export function validateLevel(raw: unknown, label = 'level'): JsonLevel {
     fail(`${label}.tutorial must be a boolean`);
   }
   const tutorial = typeof rawTutorial === 'boolean' ? rawTutorial : undefined;
+  const wind = readOptionalNumber(raw, 'wind', label);
 
   return {
     levelName,
@@ -127,5 +143,6 @@ export function validateLevel(raw: unknown, label = 'level'): JsonLevel {
       readCharacter(character, `${label}.characterList[${index}]`),
     ),
     tutorial,
+    wind,
   };
 }

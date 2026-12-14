@@ -5,9 +5,10 @@ import level3 from '../levels/level3.json';
 import level4 from '../levels/level4.json';
 import level5 from '../levels/level5.json';
 import level6 from '../levels/level6.json';
+import level7 from '../levels/level7.json';
 import { validateLevel } from './LevelSchema';
 
-const allLevels = [level1, level2, level3, level4, level5, level6];
+const allLevels = [level1, level2, level3, level4, level5, level6, level7];
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
@@ -69,6 +70,16 @@ describe('validateLevel', () => {
     const level = clone(level1) as unknown as Record<string, unknown>;
     level['tutorial'] = 'yes';
     expect(() => validateLevel(level)).toThrow(/tutorial/);
+  });
+
+  it('accepts and preserves wind', () => {
+    expect(validateLevel(level7).wind).toBe(-0.6);
+  });
+
+  it('rejects a non-numeric wind', () => {
+    const level = clone(level7) as unknown as Record<string, unknown>;
+    level['wind'] = 'strong';
+    expect(() => validateLevel(level)).toThrow(/wind/i);
   });
 
   it('rejects an unknown hit sound', () => {

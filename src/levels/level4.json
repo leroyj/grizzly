@@ -29,7 +29,7 @@
             "throwAngle": 70,
             "throwPower": 20,
             "thrownObjectImagePath": "/fish.png",
-            "throwAmmunition": 5,
+            "throwAmmunition": 6,
             "collisionDetection": false,
             "pointsToScore": 0
         },

@@ -23,4 +23,5 @@ export type JsonLevel = {
   levelEndSound: string;
   characterList: JsonCharacter[];
   tutorial?: boolean;
+  wind?: number;
 };

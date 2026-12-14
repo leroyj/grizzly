@@ -4,13 +4,14 @@ import level3 from '../levels/level3.json';
 import level4 from '../levels/level4.json';
 import level5 from '../levels/level5.json';
 import level6 from '../levels/level6.json';
+import level7 from '../levels/level7.json';
 import { GameSession } from './GameSession';
 import { JsonLevel } from './JsonLevelType';
 import { bindTouchControls } from './TouchControls';
 import { validateLevel } from './LevelSchema';
 
-const levels: JsonLevel[] = [level1, level2, level3, level4, level5, level6].map((raw, index) =>
-  validateLevel(raw, `level${index + 1}`),
+const levels: JsonLevel[] = [level1, level2, level3, level4, level5, level6, level7].map(
+  (raw, index) => validateLevel(raw, `level${index + 1}`),
 );
 
 window.addEventListener('load', function () {

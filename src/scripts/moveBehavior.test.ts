@@ -6,6 +6,7 @@ import {
   MoveFromTopToGround,
   MoveNot,
   MoveRightLeft,
+  MoveWind,
 } from './MoveBehavior';
 
 describe('MoveNot', () => {
@@ -66,6 +67,14 @@ describe('MoveByBounceRightLeft', () => {
 describe('MoveFromRightToleft', () => {
   it('moves one pixel left', () => {
     expect(new MoveFromRightToleft().move(800, 100)).toEqual([799, 100]);
+  });
+});
+
+describe('MoveWind', () => {
+  it('blows left and wraps around to the right', () => {
+    const move = new MoveWind();
+    expect(move.move(100, 50)).toEqual([98, 50]);
+    expect(move.move(-65, 50)).toEqual([800, 50]);
   });
 });
 

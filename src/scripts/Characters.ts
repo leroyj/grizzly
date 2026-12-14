@@ -135,6 +135,7 @@ export class Projectile extends GameObject {
   ready: boolean = false;
   collisionDetection: boolean = true;
   private lastUpdate = -1;
+  private readonly wind: number;
 
   constructor(
     positionX: number,
@@ -142,6 +143,7 @@ export class Projectile extends GameObject {
     velocityX: number,
     velocityY: number,
     thrownObjectImagePath: string,
+    wind: number,
   ) {
     super();
     this.name = 'projectile-' + Date.now().toString();
@@ -151,6 +153,7 @@ export class Projectile extends GameObject {
     this.velocityX = velocityX;
     // The launch speed is given as an upward value; screen Y grows downwards.
     this.velocityY = -velocityY;
+    this.wind = wind;
     this.initialize(thrownObjectImagePath);
   }
 
@@ -186,6 +189,7 @@ export class Projectile extends GameObject {
       },
       dt,
       GRAVITY,
+      this.wind,
     );
     this.positionX = next.x;
     this.positionY = next.y;

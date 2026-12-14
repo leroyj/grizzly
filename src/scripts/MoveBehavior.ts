@@ -56,6 +56,14 @@ export class MoveFromRightToleft implements MoveBehavior {
   }
 }
 
+/** Blow a decoration left with the wind and wrap it back to the right. */
+export class MoveWind implements MoveBehavior {
+  move(positionX: number, positionY: number): [number, number] {
+    const nextX = positionX - 2;
+    return [nextX < -64 ? 800 : nextX, positionY];
+  }
+}
+
 export class MoveFromTopToGround implements MoveBehavior {
   directionX: number = 1;
   rangeX = 0;
@@ -84,6 +92,7 @@ const moveBehaviorFactories = new Map<string, () => MoveBehavior>([
   ['MoveByBounceRightLeft', () => new MoveByBounceRightLeft()],
   ['MoveFromRightToleft', () => new MoveFromRightToleft()],
   ['MoveFromTopToGround', () => new MoveFromTopToGround()],
+  ['MoveWind', () => new MoveWind()],
 ]);
 
 export function createMoveBehavior(name: string): MoveBehavior {

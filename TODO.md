@@ -57,7 +57,7 @@ Ajouter du juicy
 
 [X] faire varier les valeurs initiales avec de l'aléa
 
-[ ] Gérer le vent (ventilateur des lemmings?) ou la glace (glissade)
+[X] Gérer le vent (ventilateur des lemmings?) ou la glace (glissade)
 [ ] avoir une interface pour pouvoir jouer avec les paramètres
 
 [ ] idée de fin de tableau : course poursuite (Créer un scrolling du paysage)

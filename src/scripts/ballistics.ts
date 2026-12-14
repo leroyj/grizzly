@@ -33,10 +33,11 @@ export function computeVelocity(angleDegrees: number, power: number): Velocity {
 }
 
 /**
- * Advance a projectile by `dt` under constant gravity using the exact
- * position update for uniform acceleration:
+ * Advance a projectile by `dt` under constant gravity and an optional
+ * horizontal wind acceleration, using the exact position update for uniform
+ * acceleration:
+ *   x += vx * dt + 0.5 * wind * dt^2
  *   y += vy * dt + 0.5 * gravity * dt^2
- *   vy += gravity * dt
  * Screen coordinates grow downwards, so the caller passes an upward initial
  * speed as a negative velocityY.
  */
@@ -44,11 +45,12 @@ export function stepProjectile(
   state: ProjectileMotion,
   dt: number,
   gravity: number,
+  wind = 0,
 ): ProjectileMotion {
   return {
-    x: state.x + state.velocityX * dt,
+    x: state.x + state.velocityX * dt + 0.5 * wind * dt * dt,
     y: state.y + state.velocityY * dt + 0.5 * gravity * dt * dt,
-    velocityX: state.velocityX,
+    velocityX: state.velocityX + wind * dt,
     velocityY: state.velocityY + gravity * dt,
   };
 }

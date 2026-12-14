@@ -207,6 +207,7 @@ export class ThrowBalistics implements ThrowBehavior {
           this.xInitialVelocityVector,
           this.yInitialVelocityVector,
           this.thrownObjectImagePath,
+          this.gameEnv.getWind(),
         ),
       );
       this.remainingAmmunitions = this.remainingAmmunitions - 1;
