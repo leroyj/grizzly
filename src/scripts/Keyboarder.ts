@@ -1,4 +1,3 @@
-import { logger } from './logger';
 export type KeyState = {
   DOWN: boolean;
   UP: boolean;
@@ -6,38 +5,40 @@ export type KeyState = {
   RIGHT: boolean;
   SPACE: boolean;
   ESCAPE: boolean;
+  ENTER: boolean;
 };
-export class Keyboarder {
-  keyState: KeyState = {
+
+function emptyKeyState(): KeyState {
+  return {
     DOWN: false,
     UP: false,
     LEFT: false,
     RIGHT: false,
     SPACE: false,
     ESCAPE: false,
+    ENTER: false,
   };
+}
+
+export class Keyboarder {
+  keyState: KeyState = emptyKeyState();
+
+  // Store the bound handlers so they can be removed in destructor().
+  private readonly onKeyDown = (event: KeyboardEvent) => this.keyDownHandle(event);
+  private readonly onKeyUp = (event: KeyboardEvent) => this.keyUpHandle(event);
 
   constructor() {
-    window.addEventListener('keydown', this.keyDownHandle.bind(this), true);
-    /* key up*/
-    window.addEventListener('keyup', this.keyUpHandle.bind(this), true);
+    window.addEventListener('keydown', this.onKeyDown, true);
+    window.addEventListener('keyup', this.onKeyUp, true);
   }
 
   reinitialize() {
-    this.keyState = {
-      DOWN: false,
-      UP: false,
-      LEFT: false,
-      RIGHT: false,
-      SPACE: false,
-      ESCAPE: false,
-    };
+    this.keyState = emptyKeyState();
   }
 
   destructor() {
-    window.removeEventListener('keydown', this.keyDownHandle, true);
-    /* key up*/
-    window.removeEventListener('keyup', this.keyUpHandle, true);
+    window.removeEventListener('keydown', this.onKeyDown, true);
+    window.removeEventListener('keyup', this.onKeyUp, true);
   }
 
   keyDownHandle(event: KeyboardEvent) {
@@ -51,37 +52,28 @@ export class Keyboarder {
       case 'Down': // IE/Edge specific value
       case 'ArrowDown':
         this.keyState.DOWN = true;
-        //grizzlyArm.lower();
-        logger.debug('ArrowDown: lower');
         break;
       case 'Up': // IE/Edge specific value
       case 'ArrowUp':
         this.keyState.UP = true;
-        //grizzlyArm.higher();
-        logger.debug('ArrowUp: lift');
         break;
       case 'Left': // IE/Edge specific value
       case 'ArrowLeft':
         this.keyState.LEFT = true;
-        //grizzlyArm.powerDown();
-        logger.debug('ArrowLeft: speedDown');
         break;
       case 'Right': // IE/Edge specific value
       case 'ArrowRight':
         this.keyState.RIGHT = true;
-        //grizzlyArm.powerUp();
-        logger.debug('ArrowRight: speedDown');
         break;
       case ' ':
         this.keyState.SPACE = true;
-        //grizzlyArm.throwProjectile();
-        logger.debug(' : launch');
         break;
       case 'Esc': // IE/Edge specific value
       case 'Escape':
         this.keyState.ESCAPE = true;
-        //reinitialize();
-        logger.debug('Escape: reinitialize');
+        break;
+      case 'Enter':
+        this.keyState.ENTER = true;
         break;
       default:
         return; // Quit when this doesn't handle the key event.
@@ -98,31 +90,28 @@ export class Keyboarder {
       case 'Down': // IE/Edge specific value
       case 'ArrowDown':
         this.keyState.DOWN = false;
-        logger.debug('ArrowDown released');
         break;
       case 'Up': // IE/Edge specific value
       case 'ArrowUp':
         this.keyState.UP = false;
-        logger.debug('ArrowUp released');
         break;
       case 'Left': // IE/Edge specific value
       case 'ArrowLeft':
         this.keyState.LEFT = false;
-        logger.debug('ArrowLeft released');
         break;
       case 'Right': // IE/Edge specific value
       case 'ArrowRight':
         this.keyState.RIGHT = false;
-        logger.debug('ArrowRight released');
         break;
       case ' ':
         this.keyState.SPACE = false;
-        logger.debug(' released');
         break;
       case 'Esc': // IE/Edge specific value
       case 'Escape':
         this.keyState.ESCAPE = false;
-        logger.debug('Escape released');
+        break;
+      case 'Enter':
+        this.keyState.ENTER = false;
         break;
       default:
         return; // Quit when this doesn't handle the key event.

@@ -1,4 +1,10 @@
-import { SPRITE_FRAME_COUNT, TARGET_FPS } from './config';
+import {
+  GAME_HEIGHT,
+  GAME_WIDTH,
+  LEVEL_TRANSITION_DELAY_MS,
+  SPRITE_FRAME_COUNT,
+  TARGET_FPS,
+} from './config';
 import { logger } from './logger';
 import { JsonLevel } from './JsonLevelType';
 import { Character } from './Characters';
@@ -6,9 +12,20 @@ import { ScoreBoard } from './ScoreBoard';
 import { Keyboarder } from './Keyboarder';
 import { GameEnv, GameObject } from './GameObject';
 
+function getGameElement(): Element {
+  return (
+    document.getElementById('game') ??
+    (() => {
+      throw new Error('ERROR: No game Element in HTML page');
+    })()
+  );
+}
+
 export class GameEnvironment implements GameEnv {
   gameObjectList: GameObject[] = [];
   keyboarder: Keyboarder;
+  private readonly canvas: HTMLCanvasElement;
+  private readonly context: CanvasRenderingContext2D;
   private reqId: number = 0;
   private scoreBoard: ScoreBoard;
   private levelCompleted: boolean;
@@ -18,18 +35,24 @@ export class GameEnvironment implements GameEnv {
 
   constructor(level: JsonLevel, score: ScoreBoard, keyboarder: Keyboarder, levelIndex: number) {
     this.levelCompleted = false;
-    this.keyboarder =
-      keyboarder ??
-      (() => {
-        throw new Error('ERROR: No keyboarder available');
-      })();
+    this.keyboarder = keyboarder;
     this.remainingAmmunitions = 99;
-    this.scoreBoard =
-      score ??
-      (() => {
-        throw new Error('ERROR: No score available');
-      })();
+    this.scoreBoard = score;
     this.levelIndex = levelIndex;
+
+    this.canvas = document.createElement('canvas');
+    this.canvas.id = 'game-canvas';
+    this.canvas.width = GAME_WIDTH;
+    this.canvas.height = GAME_HEIGHT;
+    this.canvas.style.position = 'absolute';
+    this.canvas.dataset.level = String(levelIndex);
+    getGameElement().appendChild(this.canvas);
+    this.context =
+      this.canvas.getContext('2d') ??
+      (() => {
+        throw new Error('ERROR: No 2d context available');
+      })();
+
     score.setlevelName(level.levelName);
     score.setRemainingAmmunition(this.remainingAmmunitions);
     this.loadCharacters(level);
@@ -43,8 +66,6 @@ export class GameEnvironment implements GameEnv {
     level.characterList.forEach((character) => {
       logger.debug('[loadCharacters] current Character: ' + character.name);
       const newCharacter: Character = new Character(character, this);
-      logger.debug('[loadCharacters] DEBUG GameEnvironment:');
-      logger.debug(this);
       this.gameObjectList.push(newCharacter);
     });
     logger.debug('[loadCharacters] Loaded ' + this.gameObjectList.length + ' Characters!');
@@ -57,14 +78,13 @@ export class GameEnvironment implements GameEnv {
           new Promise((resolve, reject) => {
             currentCharacter.image.onload = () => resolve();
             currentCharacter.image.onerror = reject;
-            logger.debug('image.src:' + currentCharacter.image.src);
           }),
       ),
     )
       .then(this.waitForUserToStart.bind(this))
       .catch((error) => {
         logger.error(error);
-      }); //initialize as soon as all the images are loaded (asynchronous tasl)
+      });
   }
 
   private loadSound(levelSoundsrc: string) {
@@ -96,62 +116,60 @@ export class GameEnvironment implements GameEnv {
   }
 
   private waitForUserToStart() {
-    logger.debug('[waitForUserToStart]');
-    logger.debug(this);
     this.scoreBoard.displayReadyToStart();
     this.draw();
-    window.onkeypress = (event) => {
-      if (event.key == 'Enter') {
+    this.canvas.dataset.ready = 'true';
+
+    const waitForEnter = () => {
+      if (!this.canvas.isConnected) {
+        return;
+      }
+      if (this.keyboarder.keyState.ENTER) {
+        this.canvas.dataset.ready = 'false';
+        this.keyboarder.reinitialize();
         this.scoreBoard.resetMessageDisplayed();
         this.initialize();
-        window.onkeypress = null;
+        return;
       }
+      requestAnimationFrame(waitForEnter);
     };
+    requestAnimationFrame(waitForEnter);
   }
 
   private initialize() {
-    //draw character image
-    logger.debug('[initialize] Initialize animation loop');
-    const animate = (timestamp: DOMHighResTimeStamp) => {
-      const elapsedTime = timestamp - then;
-      if (!this.keyboarder.keyState.ESCAPE && !this.levelCompleted) {
-        const currentTime = timestamp - startTime;
-        // Queue up the next call to tick with the browser.
-        this.reqId = requestAnimationFrame(animate);
-        if (elapsedTime > fpsInterval) {
-          then = timestamp - (elapsedTime % fpsInterval);
-          // Update game state.
-          this.update(currentTime);
-          // Draw game bodies.
-          this.draw();
-        } else {
-          //logger.debug("ElapsedTime: "+elapsedTime +" and fpsInterval"+fpsInterval)
-        }
-      } else {
-        logger.debug(this.keyboarder.keyState);
-        logger.debug(
-          '[RAF] Cancelled animation loop by ESCAPE: ' + this.keyboarder.keyState.ESCAPE,
-        );
-        logger.debug('[RAF] Cancelled animation loop by levelCompleted: ' + this.levelCompleted);
-        logger.debug('[RAF] ReqId (inside the RAF): ' + this.reqId);
-        window.cancelAnimationFrame(this.reqId);
-        this.scoreBoard.displayLevelCompleted();
-        this.stopSound();
-        this.loadEndSound();
-        const event = new CustomEvent('nextLevel', { detail: this.levelIndex });
-        const gameElement: Element =
-          document.getElementById('game') ??
-          (() => {
-            throw new Error('ERROR: No game Element in HTML page');
-          })();
-        gameElement.dispatchEvent(event);
-      }
-    };
     const fps: number = TARGET_FPS;
     const fpsInterval: number = 1000 / fps;
     const startTime = window.performance.now();
     let then = startTime;
-    logger.debug('startTime: ' + startTime + ' fps:' + fps + ' fpsinterval: ' + fpsInterval);
+
+    const animate = (timestamp: DOMHighResTimeStamp) => {
+      const elapsedTime = timestamp - then;
+      if (this.keyboarder.keyState.ESCAPE || this.levelCompleted) {
+        window.cancelAnimationFrame(this.reqId);
+        this.scoreBoard.displayLevelCompleted();
+        this.stopSound();
+        this.loadEndSound();
+        // Show the completion banner before moving on.
+        this.draw();
+        window.setTimeout(() => {
+          const event = new CustomEvent('nextLevel', { detail: this.levelIndex });
+          getGameElement().dispatchEvent(event);
+          // On the last level the canvas is still mounted: draw "Game Over".
+          if (this.canvas.isConnected) {
+            this.draw();
+          }
+        }, LEVEL_TRANSITION_DELAY_MS);
+        return;
+      }
+
+      const currentTime = timestamp - startTime;
+      this.reqId = requestAnimationFrame(animate);
+      if (elapsedTime > fpsInterval) {
+        then = timestamp - (elapsedTime % fpsInterval);
+        this.update(currentTime);
+        this.draw();
+      }
+    };
 
     this.reqId = requestAnimationFrame(animate);
   }
@@ -161,40 +179,31 @@ export class GameEnvironment implements GameEnv {
     const characterList: Character[] = [];
     this.gameObjectList.forEach((currentObject) => {
       currentObject.update(currentTime);
-      //logger.debug("CURRENTOBJECTNAME: "+currentObject.name)
-      if (currentObject.name.includes('projectile-')) {
+      if (currentObject.kind === 'projectile') {
         projectileList.push(currentObject);
-        //logger.debug ("PROJECTILE: "+currentObject.name);
       } else {
         characterList.push(currentObject as Character);
       }
     });
-    if (projectileList.length) {
-      logger.debug('BEFORE DETECTION');
-      projectileList.forEach((currentProjectile) => {
-        characterList.forEach((currentCharacter) => {
-          if (this.isColliding(currentProjectile, currentCharacter)) {
-            logger.debug('[COLLISION DETECTION]');
-            logger.debug(currentProjectile);
-            logger.debug(currentCharacter);
-            this.scoreBoard.addPoints(currentCharacter.pointsToScore);
-            currentProjectile.outOfGame = true;
-            currentProjectile.wipeCanvas();
-            currentCharacter.outOfGame = true;
-            currentCharacter.wipeCanvas();
-            this.cleanUpObjectList();
-            logger.debug(this.gameObjectList);
-          }
-        });
+
+    projectileList.forEach((currentProjectile) => {
+      characterList.forEach((currentCharacter) => {
+        if (this.isColliding(currentProjectile, currentCharacter)) {
+          this.scoreBoard.addPoints(currentCharacter.pointsToScore);
+          currentProjectile.outOfGame = true;
+          currentCharacter.outOfGame = true;
+          this.cleanUpObjectList();
+        }
       });
-    }
+    });
   }
 
   private draw() {
-    this.gameObjectList.forEach((currentObject) => {
-      currentObject.draw();
-    });
-    this.scoreBoard.draw();
+    this.context.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+    [...this.gameObjectList]
+      .sort((a, b) => (Number(a.zIndex) || 0) - (Number(b.zIndex) || 0))
+      .forEach((currentObject) => currentObject.draw(this.context));
+    this.scoreBoard.draw(this.context);
   }
 
   addGameObjectToList(gameObject: GameObject) {
@@ -202,17 +211,8 @@ export class GameEnvironment implements GameEnv {
   }
 
   private cleanUpObjectList() {
-    const lengthBeforeCleanUp: number = this.gameObjectList.length;
     this.gameObjectList = this.gameObjectList.filter(
       (currentObject) => currentObject.outOfGame === false,
-    );
-    const lengthAfterCleanUp: number = this.gameObjectList.length;
-    logger.debug(
-      '[cleanUpObjectList] ObjectList length after cleaning: ' +
-        lengthAfterCleanUp +
-        '(' +
-        (lengthBeforeCleanUp - lengthAfterCleanUp) +
-        ' deleted)',
     );
   }
 
@@ -221,9 +221,7 @@ export class GameEnvironment implements GameEnv {
   }
 
   levelcompleted(): void {
-    logger.debug('End Of Level!');
     this.levelCompleted = true;
-    logger.debug('ReqId: ' + this.reqId);
   }
 
   setremainingAmmunitions(remainingAmmunitions: number): void {

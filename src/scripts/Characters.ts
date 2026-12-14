@@ -1,4 +1,4 @@
-import { GAME_HEIGHT, GAME_WIDTH, SPRITE_FRAME_COUNT } from './config';
+import { GAME_WIDTH, SPRITE_FRAME_COUNT } from './config';
 import { logger } from './logger';
 import { JsonCharacter } from './JsonLevelType';
 import { GameEnv, GameObject } from './GameObject';
@@ -9,14 +9,15 @@ import { createThrowBehavior, ThrowBehavior } from './ThrowBehavior';
  * Character Class (grizzly, lemmings...)
  */
 export class Character extends GameObject {
+  readonly kind = 'character' as const;
   name: string;
   zIndex: string;
   imagePath: string;
   positionX: number;
   positionY: number;
   image: HTMLImageElement;
-  moveBehavior!: MoveBehavior;
-  throwBehavior!: ThrowBehavior;
+  moveBehavior: MoveBehavior;
+  throwBehavior: ThrowBehavior;
   gameEnv: GameEnv;
   offsetOfSprite: number;
   collisionDetection: boolean;
@@ -30,7 +31,6 @@ export class Character extends GameObject {
     this.positionX = character.positionX;
     this.positionY = character.positionY;
     this.gameEnv = gameEnv;
-    this.context = this.createContext();
     this.offsetOfSprite = 0;
     this.collisionDetection = character.collisionDetection;
     this.pointsToScore = character.pointsToScore;
@@ -52,25 +52,25 @@ export class Character extends GameObject {
 
   update(currentTime: DOMHighResTimeStamp) {
     [this.positionX, this.positionY] = this.moveBehavior.move!(this.positionX, this.positionY);
-    this.throwBehavior?.update(currentTime);
+    this.throwBehavior.update(currentTime);
     this.offsetOfSprite += 1;
     if (this.offsetOfSprite >= SPRITE_FRAME_COUNT) this.offsetOfSprite -= SPRITE_FRAME_COUNT;
   }
 
-  draw() {
-    this.context.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-    //this.context.drawImage(this.image,this.positionX,this.positionY);
+  draw(context: CanvasRenderingContext2D) {
     this.drawSprite(
+      context,
       this.image,
       this.positionX,
       this.positionY,
       SPRITE_FRAME_COUNT,
       Math.floor(this.offsetOfSprite),
     );
-    this.throwBehavior?.draw();
+    this.throwBehavior.draw(context);
   }
 
   private drawSprite(
+    context: CanvasRenderingContext2D,
     sprite: HTMLImageElement,
     positionX: number,
     positionY: number,
@@ -79,7 +79,7 @@ export class Character extends GameObject {
   ) {
     const imageDisplayedScale = numberOfSingleImage / SPRITE_FRAME_COUNT;
     const singleImageWidth = sprite.width / SPRITE_FRAME_COUNT;
-    this.context.drawImage(
+    context.drawImage(
       sprite,
       singleImageWidth * offsiteOfSprite,
       0,
@@ -97,13 +97,13 @@ export class Character extends GameObject {
  * Projectile Class that deals with ballistic
  */
 export class Projectile extends GameObject {
+  readonly kind = 'projectile' as const;
   xNextPosition!: number;
   yNextPosition!: number;
   xInitialSpeedVector!: number;
   yInitialSpeedVector!: number;
   birthTime: DOMHighResTimeStamp;
   thrownObjectImagePath!: string;
-  reqId: number = 0;
   step: number = 0;
   ready: boolean = false;
   collisionDetection: boolean = true;
@@ -120,9 +120,7 @@ export class Projectile extends GameObject {
     super();
     this.birthTime = -1;
     this.name = 'projectile-' + Date.now().toString();
-    logger.debug(this.name);
     this.zIndex = '20';
-    this.context = this.createContext();
     this.positionX = positionX;
     this.positionY = positionY;
     this.xNextPosition = xNextPosition;
@@ -140,8 +138,6 @@ export class Projectile extends GameObject {
     };
     this.thrownObjectImagePath = thrownObjectImagePath;
     this.image.src = thrownObjectImagePath;
-    logger.debug(this.image + ' - ' + this.positionX + ' - ' + this.positionY);
-    //        this.context.imageSmoothingEnabled = false;
   }
 
   update(timeStamp: DOMHighResTimeStamp) {
@@ -149,51 +145,44 @@ export class Projectile extends GameObject {
       this.birthTime = timeStamp;
     }
     const currentTime = (timeStamp - this.birthTime) / 50;
+    if (!this.ready) {
+      return;
+    }
+    if (
+      this.yNextPosition < -100 ||
+      this.yNextPosition > 550 ||
+      this.xNextPosition > GAME_WIDTH ||
+      this.xNextPosition < 0
+    ) {
+      this.ready = false;
+      this.outOfGame = true;
+      return;
+    }
+    this.positionX = this.xNextPosition;
+    this.positionY = this.yNextPosition;
+    this.xNextPosition = Math.round(this.xInitialSpeedVector * currentTime + this.positionX);
+    this.yNextPosition = Math.round(
+      5 * currentTime * currentTime - this.yInitialSpeedVector * currentTime + this.positionY,
+    );
+    this.step += 1;
+    if (this.step >= SPRITE_FRAME_COUNT) this.step -= SPRITE_FRAME_COUNT;
+  }
+
+  draw(context: CanvasRenderingContext2D) {
     if (this.ready) {
-      if (
-        this.yNextPosition < -100 ||
-        this.yNextPosition > 550 ||
-        this.xNextPosition > GAME_WIDTH ||
-        this.xNextPosition < 0
-      ) {
-        this.ready = false;
-        this.outOfGame = true;
-      } else {
-        this.positionX = this.xNextPosition;
-        this.positionY = this.yNextPosition;
-        this.xNextPosition = Math.round(this.xInitialSpeedVector * currentTime + this.positionX);
-        this.yNextPosition = Math.round(
-          5 * currentTime * currentTime - this.yInitialSpeedVector * currentTime + this.positionY,
-        );
-        logger.debug(
-          't:' +
-            currentTime +
-            ' x:' +
-            this.xNextPosition +
-            ' y:' +
-            this.yNextPosition +
-            ' oldx:' +
-            this.positionX +
-            ' oldy:' +
-            this.positionY,
-        );
-        this.step += 1;
-        if (this.step >= SPRITE_FRAME_COUNT) this.step -= SPRITE_FRAME_COUNT;
-      }
+      this.drawSprite(context, this.xNextPosition, this.yNextPosition, 2, Math.floor(this.step));
     }
   }
 
-  draw() {
-    if (this.ready) {
-      this.context.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-      //this.context.clearRect(this.xCurrentPosition-32,this.yCurrentPosition-32,64,64 );
-      this.drawSprite(this.xNextPosition, this.yNextPosition, 2, Math.floor(this.step));
-    }
-  }
-
-  private drawSprite(x: number, y: number, r: number, step: number) {
+  private drawSprite(
+    context: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    r: number,
+    step: number,
+  ) {
     const s = r / SPRITE_FRAME_COUNT;
-    this.context.drawImage(
+    context.drawImage(
       this.image,
       128 * step,
       0,

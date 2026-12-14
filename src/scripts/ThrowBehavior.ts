@@ -1,13 +1,15 @@
-import { GAME_HEIGHT, GAME_WIDTH } from './config';
-import { logger } from './logger';
 import { Projectile } from './Characters';
-import { GameEnv, GameObject } from './GameObject';
+import { GameEnv } from './GameObject';
 import { Keyboarder } from './Keyboarder';
-export interface ThrowBehavior extends GameObject {
+import { logger } from './logger';
+
+export interface ThrowBehavior {
   throwProjectile?(): void;
+  update(currentTime: DOMHighResTimeStamp): void;
+  draw(context: CanvasRenderingContext2D): void;
 }
 
-export class ThrowNot extends GameObject implements ThrowBehavior {
+export class ThrowNot implements ThrowBehavior {
   constructor(
     positionX: number,
     positionY: number,
@@ -17,7 +19,6 @@ export class ThrowNot extends GameObject implements ThrowBehavior {
     throwAmmunition: number,
     gameEnv: GameEnv,
   ) {
-    super();
     logger.debug(
       'ThrowNot created - posx:' +
         positionX +
@@ -42,7 +43,7 @@ export class ThrowNot extends GameObject implements ThrowBehavior {
   update() {}
 }
 
-export class ThrowBalistics extends GameObject implements ThrowBehavior {
+export class ThrowBalistics implements ThrowBehavior {
   positionX: number;
   positionY: number;
   angleOfVelocityVector: number;
@@ -51,7 +52,6 @@ export class ThrowBalistics extends GameObject implements ThrowBehavior {
   yInitialVelocityVector!: number;
   xNormalizedVelocityVector!: number;
   yNormalizedVelocityVector!: number;
-  context: CanvasRenderingContext2D;
   lastFire: number = new Date().valueOf();
   fireRate = 3;
   remainingAmmunitions: number;
@@ -69,37 +69,16 @@ export class ThrowBalistics extends GameObject implements ThrowBehavior {
     throwAmmunition: number,
     gameEnv: GameEnv,
   ) {
-    super();
     this.positionX = positionX;
     this.positionY = positionY;
     this.angleOfVelocityVector = Angle;
     this.powerAsNormOfVelocityVector = Power;
     this.remainingAmmunitions = throwAmmunition;
-    logger.debug('[ThrowBalistics] Ammunitions construct: ' + this.remainingAmmunitions);
     this.thrownObjectImagePath = thrownObjectImagePath;
     this.gameEnv = gameEnv;
     this.gameEnv.setremainingAmmunitions(this.remainingAmmunitions);
-    this.name = 'ArmToThrowFish';
-    this.zIndex = '15';
     this.keyboarder = gameEnv.getKeyboarder();
     this.computeSpeedVector();
-    this.context = this.createContext();
-    logger.debug(
-      '[ThrowBalistics] ThrowBalistics created - posx:' +
-        positionX +
-        ' posy:' +
-        positionY +
-        ' Angle:' +
-        Angle +
-        ' Power:' +
-        Power +
-        ' ThrwnImgPth:' +
-        thrownObjectImagePath +
-        ' Ammo:' +
-        throwAmmunition +
-        'GameEnv:' +
-        gameEnv,
-    );
     this.audio = new Audio('/throw.mp4');
     this.audio.volume = 0.5;
   }
@@ -125,7 +104,7 @@ export class ThrowBalistics extends GameObject implements ThrowBehavior {
   /**
    *  Draw Grizzly arm
    */
-  draw() {
+  draw(context: CanvasRenderingContext2D) {
     const tox = this.positionX + 50 * this.xNormalizedVelocityVector;
     const toy = this.positionY - 50 * this.yNormalizedVelocityVector;
     const dx = tox - this.positionX;
@@ -134,55 +113,50 @@ export class ThrowBalistics extends GameObject implements ThrowBehavior {
     const headlen = 10;
     // Compute initial velocity vector
     this.computeSpeedVector();
-    // Clear Canvas
-    this.context.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-    this.context.save();
+    context.save();
     // Draw Vector Body
-    this.context.beginPath();
-    this.context.strokeStyle = 'red';
-    this.context.lineWidth = 3;
-    this.context.setLineDash([8, 2]);
-    this.context.moveTo(this.positionX, this.positionY);
-    this.context.lineTo(tox, toy);
+    context.beginPath();
+    context.strokeStyle = 'red';
+    context.lineWidth = 3;
+    context.setLineDash([8, 2]);
+    context.moveTo(this.positionX, this.positionY);
+    context.lineTo(tox, toy);
     // Draw Vector Array
-    this.context.lineTo(
+    context.lineTo(
       tox - headlen * Math.cos(angle - Math.PI / 6),
       toy - headlen * Math.sin(angle - Math.PI / 6),
     );
-    this.context.moveTo(tox, toy);
-    this.context.lineTo(
+    context.moveTo(tox, toy);
+    context.lineTo(
       tox - headlen * Math.cos(angle + Math.PI / 6),
       toy - headlen * Math.sin(angle + Math.PI / 6),
     );
-    this.context.stroke();
-    this.context.restore();
+    context.stroke();
+    context.restore();
     // Draw Power Bar (norm of the velocity vector)
-    this.context.save();
-    this.context.beginPath();
-    this.context.moveTo(30, 550);
-    this.context.strokeStyle = 'orange';
-    this.context.lineCap = 'round';
-    this.context.lineWidth = 12;
-    this.context.lineTo(233, 550);
-    this.context.stroke();
-    this.context.restore();
-    this.context.save();
-    this.context.beginPath();
-    this.context.moveTo(30, 550);
-    this.context.strokeStyle = 'Red';
-    this.context.lineCap = 'round';
-    this.context.lineWidth = 10;
-    this.context.lineTo(30 + (this.powerAsNormOfVelocityVector - 14.9) * 20, 550);
-    this.context.stroke();
-    this.context.restore();
+    context.save();
+    context.beginPath();
+    context.moveTo(30, 550);
+    context.strokeStyle = 'orange';
+    context.lineCap = 'round';
+    context.lineWidth = 12;
+    context.lineTo(233, 550);
+    context.stroke();
+    context.restore();
+    context.save();
+    context.beginPath();
+    context.moveTo(30, 550);
+    context.strokeStyle = 'Red';
+    context.lineCap = 'round';
+    context.lineWidth = 10;
+    context.lineTo(30 + (this.powerAsNormOfVelocityVector - 14.9) * 20, 550);
+    context.stroke();
+    context.restore();
   }
 
   update() {
     if (this.keyboarder.keyState.SPACE) {
-      logger.debug('[ThrowBalistics.update] SPACE key handled by ThrowBalistics');
       this.keyboarder.keyState.SPACE = false;
-      logger.debug('[ThrowBalistics.update] SPACE key: ' + this.keyboarder.keyState.SPACE);
-      logger.debug('[ThrowBalistics.update] remainingAmmunitions: ' + this.remainingAmmunitions);
       this.throwProjectile();
     }
     if (this.keyboarder.keyState.DOWN) {
@@ -230,9 +204,6 @@ export class ThrowBalistics extends GameObject implements ThrowBehavior {
     }
     const cFire = new Date().valueOf();
     if ((cFire - this.lastFire) / 1000 > 1 / this.fireRate) {
-      logger.debug(
-        '[ThrowBalistics.throwProjectile] remainingAmmunitions: ' + this.remainingAmmunitions,
-      );
       this.loadThrowSound();
       this.gameEnv.addGameObjectToList(
         new Projectile(

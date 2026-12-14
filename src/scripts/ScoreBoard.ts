@@ -1,15 +1,14 @@
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { logger } from './logger';
+
 export class ScoreBoard {
   private score: number;
-  private context: CanvasRenderingContext2D;
   private remainingAmmunitions: number;
   private levelName: string;
   private messageDisplayed: string;
 
   constructor(score: number) {
     this.score = score;
-    this.context = this.createContext();
     this.remainingAmmunitions = 99;
     this.levelName = 'Ready?';
     this.messageDisplayed = '';
@@ -31,27 +30,6 @@ export class ScoreBoard {
     this.remainingAmmunitions = throwAmmunition;
   }
 
-  private createContext(): CanvasRenderingContext2D {
-    const canvas = document.createElement('canvas');
-    canvas.id = 'uicontext';
-    canvas.width = GAME_WIDTH;
-    canvas.height = GAME_HEIGHT;
-    canvas.style.zIndex = '100';
-    canvas.style.position = 'absolute';
-    const gameElement: Element =
-      document.getElementById('game') ??
-      (() => {
-        throw new Error('ERROR: No game Element in HTML page');
-      })();
-    gameElement.appendChild(canvas);
-    return (
-      canvas.getContext('2d') ??
-      (() => {
-        throw new Error('ERROR: No background context');
-      })()
-    );
-  }
-
   private setMessageDisplayed(messageDisplayed: string) {
     logger.debug('Set Message Displayed to : ' + messageDisplayed);
     this.messageDisplayed = messageDisplayed;
@@ -67,10 +45,14 @@ export class ScoreBoard {
     logger.debug('-> READY TO START! <-');
   }
 
+  /**
+   * Only updates the message. The owning GameEnvironment redraws the shared
+   * canvas afterwards (including on the last level, when "Game Over" replaces
+   * the level-completed banner).
+   */
   displayGameOver() {
     this.setMessageDisplayed('❤️ Game Over ❤️');
     logger.debug('-> GAME OVER! <-');
-    this.draw();
   }
 
   displayLevelCompleted() {
@@ -78,38 +60,31 @@ export class ScoreBoard {
     logger.debug('-=< ' + this.levelName + ' Completed! >=-');
   }
 
-  initialize() {}
-
-  update(points: number) {
-    this.score += points;
-  }
-
-  draw() {
+  draw(context: CanvasRenderingContext2D) {
     const currentScore = this.score.toString();
     const paddedScore = currentScore.padStart(5, '0');
-    this.context.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-    this.context.font = '48px Slackey';
-    this.context.fillStyle = 'orange';
-    this.context.strokeText(paddedScore, 20, 60);
-    this.context.fillText(paddedScore, 20, 60);
-    this.context.strokeText('🐟 ' + this.remainingAmmunitions.toString(), 680, 60);
-    this.context.fillText('🐟 ' + this.remainingAmmunitions.toString(), 680, 60);
+    context.font = '48px Slackey';
+    context.fillStyle = 'orange';
+    context.strokeText(paddedScore, 20, 60);
+    context.fillText(paddedScore, 20, 60);
+    context.strokeText('🐟 ' + this.remainingAmmunitions.toString(), 680, 60);
+    context.fillText('🐟 ' + this.remainingAmmunitions.toString(), 680, 60);
     //display levelName
-    this.context.font = '30px Slackey';
-    this.context.fillStyle = 'orange';
-    this.context.strokeText(this.levelName, 350, 60);
-    this.context.fillText(this.levelName, 350, 60);
+    context.font = '30px Slackey';
+    context.fillStyle = 'orange';
+    context.strokeText(this.levelName, 350, 60);
+    context.fillText(this.levelName, 350, 60);
     if (this.messageDisplayed != '') {
-      this.context.globalAlpha = 0.4;
-      this.context.rect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-      this.context.fillStyle = 'black';
-      this.context.fill();
-      this.context.globalAlpha = 1.0;
-      this.context.font = '36px Slackey';
-      this.context.fillStyle = 'lightgrey';
-      this.context.lineWidth = 3;
-      this.context.strokeText(this.messageDisplayed, 271, 301);
-      this.context.fillText(this.messageDisplayed, 270, 300);
+      context.globalAlpha = 0.4;
+      context.rect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+      context.fillStyle = 'black';
+      context.fill();
+      context.globalAlpha = 1.0;
+      context.font = '36px Slackey';
+      context.fillStyle = 'lightgrey';
+      context.lineWidth = 3;
+      context.strokeText(this.messageDisplayed, 271, 301);
+      context.fillText(this.messageDisplayed, 270, 300);
     }
   }
 }
