@@ -3,7 +3,11 @@ import level1 from '../levels/level1.json';
 import level2 from '../levels/level2.json';
 import level3 from '../levels/level3.json';
 import level4 from '../levels/level4.json';
+import level5 from '../levels/level5.json';
+import level6 from '../levels/level6.json';
 import { validateLevel } from './LevelSchema';
+
+const allLevels = [level1, level2, level3, level4, level5, level6];
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
@@ -12,7 +16,7 @@ const asMutableLevel = (level: unknown) =>
 
 describe('validateLevel', () => {
   it('accepts every bundled level', () => {
-    for (const [index, level] of [level1, level2, level3, level4].entries()) {
+    for (const [index, level] of allLevels.entries()) {
       const validated = validateLevel(level, `level${index + 1}`);
       expect(validated.characterList.length).toBeGreaterThan(0);
     }
@@ -84,6 +88,16 @@ describe('validateLevel', () => {
 
     const level4Validated = validateLevel(level4);
     expect(level4Validated.characterList.find((c) => c.name === 'Zenithal drop')?.hitSound).toBe(
+      'zenithal',
+    );
+
+    const level5Validated = validateLevel(level5);
+    expect(level5Validated.characterList.find((c) => c.name === 'Chicken1')?.hitSound).toBe(
+      'chicken',
+    );
+
+    const level6Validated = validateLevel(level6);
+    expect(level6Validated.characterList.find((c) => c.name === 'Zenithal1')?.hitSound).toBe(
       'zenithal',
     );
   });

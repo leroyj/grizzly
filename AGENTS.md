@@ -24,6 +24,9 @@ in `devDependencies`.
 `yarn test` uses Selenium Manager; no chromedriver install is needed. Set
 `HEADED=1` to watch the browser.
 
+In development, append `?level=N` (0-based) to preview a level, e.g.
+`http://localhost:5173/?level=4` opens Level 5.
+
 ## Code map
 
 - `src/scripts/Apps.ts` — validates the bundled levels and boots a `GameSession`.

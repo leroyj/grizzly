@@ -89,10 +89,12 @@ export class ScoreBoard {
     context.strokeText('❤️ ' + this.lives.toString(), 20, 110);
     context.fillText('❤️ ' + this.lives.toString(), 20, 110);
     //display levelName
-    context.font = '30px Slackey';
+    context.textAlign = 'center';
+    context.font = '26px Slackey';
     context.fillStyle = 'orange';
-    context.strokeText(this.levelName, 350, 60);
-    context.fillText(this.levelName, 350, 60);
+    context.strokeText(this.levelName, GAME_WIDTH / 2, 60);
+    context.fillText(this.levelName, GAME_WIDTH / 2, 60);
+    context.textAlign = 'start';
     if (this.hint !== '') {
       context.save();
       context.globalAlpha = 0.72;

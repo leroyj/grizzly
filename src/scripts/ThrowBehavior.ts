@@ -216,7 +216,7 @@ export class ThrowBalistics implements ThrowBehavior {
   }
 
   private loadThrowSound() {
-    this.audioManager.playOnce('/throw.mp4', 0.5);
+    this.audioManager.playOnce('/throw.mp4', 0.8);
   }
 }
 

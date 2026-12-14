@@ -11,7 +11,7 @@ export class AudioManager {
   private readonly oneShotAudios = new Set<HTMLAudioElement>();
   private audioContext: AudioContext | null = null;
 
-  playLoop(src: string, volume = 0.5): void {
+  playLoop(src: string, volume = 0.7): void {
     this.stopLoop();
     const audio = new Audio(src);
     audio.id = 'audio-player';
@@ -46,7 +46,7 @@ export class AudioManager {
     this.oneShotAudios.clear();
   }
 
-  playOnce(src: string, volume = 0.5): void {
+  playOnce(src: string, volume = 0.75): void {
     const audio = new Audio(src);
     audio.volume = volume;
     this.oneShotAudios.add(audio);
@@ -62,7 +62,7 @@ export class AudioManager {
   }
 
   /** Play sources one after another (e.g. tabodi then the game-over theme). */
-  playSequence(sources: string[], volume = 0.6): void {
+  playSequence(sources: string[], volume = 0.85): void {
     const playAt = (index: number) => {
       const src = sources[index];
       if (!src) {
@@ -89,19 +89,19 @@ export class AudioManager {
   playHit(kind: HitSound): void {
     switch (kind) {
       case 'lemming':
-        this.playTone(900, 1500, 0.09, 'triangle', 0.14);
-        this.playTone(1500, 700, 0.1, 'triangle', 0.1, 0.08);
+        this.playTone(900, 1500, 0.09, 'triangle', 0.3);
+        this.playTone(1500, 700, 0.1, 'triangle', 0.22, 0.08);
         break;
       case 'chicken':
-        this.playTone(320, 420, 0.06, 'square', 0.12);
-        this.playTone(420, 300, 0.06, 'square', 0.1, 0.07);
+        this.playTone(320, 420, 0.06, 'square', 0.28);
+        this.playTone(420, 300, 0.06, 'square', 0.24, 0.07);
         break;
       case 'zenithal':
-        this.playTone(1300, 1900, 0.18, 'sine', 0.14);
-        this.playTone(1900, 1300, 0.2, 'sine', 0.08, 0.05);
+        this.playTone(1300, 1900, 0.18, 'sine', 0.32);
+        this.playTone(1900, 1300, 0.2, 'sine', 0.2, 0.05);
         break;
       case 'caribou':
-        this.playTone(150, 80, 0.22, 'sawtooth', 0.12);
+        this.playTone(150, 80, 0.22, 'sawtooth', 0.28);
         break;
     }
   }

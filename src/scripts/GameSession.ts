@@ -44,12 +44,14 @@ export class GameSession {
     this.gameElement.addEventListener('resetGame', this.onResetGame);
   }
 
-  start(): void {
+  start(startIndex = 0): void {
     if (this.started) {
       return;
     }
     this.started = true;
-    this.startLevel(0);
+    const requested = Number.isFinite(startIndex) ? Math.trunc(startIndex) : 0;
+    const clamped = Math.min(Math.max(requested, 0), this.levels.length - 1);
+    this.startLevel(clamped);
   }
 
   destroy(): void {
@@ -119,7 +121,7 @@ export class GameSession {
       this.score.setLives(0);
       this.score.displayGameOver();
       this.audioManager.stopLoop();
-      this.audioManager.playSequence(['/tabodi.mp3', '/grizzly-game-over-theme.mp4'], 0.65);
+      this.audioManager.playSequence(['/tabodi.mp3', '/grizzly-game-over-theme.mp4'], 0.85);
       this.showGameOverSplash();
       return;
     }

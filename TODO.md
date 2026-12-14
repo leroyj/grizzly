@@ -35,7 +35,7 @@ Ajouter du juicy
 
 [X] Ajouter un tutoriel
 [X] Ajouter des niveaux
-[ ] Ajouter plus de niveaux
+[X] Ajouter plus de niveaux
 
 ## Game features
 
