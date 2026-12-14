@@ -15,6 +15,7 @@ import { Particle } from './Particle';
 import { ScoreBoard } from './ScoreBoard';
 import { Keyboarder } from './Keyboarder';
 import { GameEnv, GameObject } from './GameObject';
+import { nextTutorialStep, TUTORIAL_HINTS, TutorialStep } from './tutorial';
 
 type EndReason = 'completed' | 'failed';
 
@@ -42,6 +43,7 @@ export class GameEnvironment implements GameEnv {
   private remainingTargets = 0;
   private pendingFailure = false;
   private endReason: EndReason | null = null;
+  private tutorialStep: TutorialStep | null = null;
 
   constructor(
     level: JsonLevel,
@@ -75,6 +77,10 @@ export class GameEnvironment implements GameEnv {
     this.loadCharactersImages();
     this.levelSound = level.levelSound;
     this.levelEndSound = level.levelEndSound;
+    if (level.tutorial) {
+      this.tutorialStep = 'aim';
+      this.scoreBoard.setHint(TUTORIAL_HINTS.aim);
+    }
   }
 
   private loadCharacters(level: JsonLevel) {
@@ -152,6 +158,7 @@ export class GameEnvironment implements GameEnv {
       if (this.endReason) {
         window.cancelAnimationFrame(this.reqId);
         this.audioManager.stopLoop();
+        this.scoreBoard.setHint('');
         const reason = this.endReason;
         if (reason === 'completed') {
           this.scoreBoard.displayLevelCompleted();
@@ -222,6 +229,24 @@ export class GameEnvironment implements GameEnv {
     if (this.pendingFailure && !this.hasActiveProjectiles()) {
       this.endReason = 'failed';
     }
+    this.advanceTutorial();
+  }
+
+  private advanceTutorial() {
+    if (!this.tutorialStep) {
+      return;
+    }
+    const next = nextTutorialStep(this.tutorialStep, {
+      aim: this.keyboarder.keyState.UP || this.keyboarder.keyState.DOWN,
+      power: this.keyboarder.keyState.LEFT || this.keyboarder.keyState.RIGHT,
+      projectileInFlight: this.hasActiveProjectiles(),
+      completed: this.endReason === 'completed',
+    });
+    if (next === this.tutorialStep) {
+      return;
+    }
+    this.tutorialStep = next;
+    this.scoreBoard.setHint(next ? TUTORIAL_HINTS[next] : '');
   }
 
   private hasActiveProjectiles(): boolean {

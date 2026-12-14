@@ -36,7 +36,7 @@ in `devDependencies`.
   the names used in level JSON.
 - `src/scripts/LevelSchema.ts` — validates levels before use.
 - `src/scripts/AudioManager.ts` — looped music, one-shots, synthesized SFX.
-- `src/scripts/ballistics.ts` / `collision.ts` / `formatting.ts` — pure helpers.
+- `src/scripts/ballistics.ts` / `collision.ts` / `formatting.ts` / `tutorial.ts` — pure helpers.
 - `src/scripts/config.ts` / `logger.ts` — constants and leveled logging.
 - `src/scripts/Keyboarder.ts` / `TouchControls.ts` — keyboard state and on-screen controls.
 - `src/levels/*.json` — level data; `features/` — E2E; `docs/` — deployment notes.

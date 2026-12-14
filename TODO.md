@@ -33,7 +33,7 @@ Ajouter du juicy
 
 ## LevelDesign
 
-[ ] Ajouter un tutoriel
+[X] Ajouter un tutoriel
 [X] Ajouter des niveaux
 [ ] Ajouter plus de niveaux
 

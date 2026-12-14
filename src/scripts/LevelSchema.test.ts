@@ -56,4 +56,14 @@ describe('validateLevel', () => {
     expect(() => validateLevel(null)).toThrow(/object/i);
     expect(() => validateLevel('level')).toThrow(/object/i);
   });
+
+  it('accepts and preserves the optional tutorial flag', () => {
+    expect(validateLevel(level1).tutorial).toBe(true);
+  });
+
+  it('rejects a non-boolean tutorial flag', () => {
+    const level = clone(level1) as unknown as Record<string, unknown>;
+    level['tutorial'] = 'yes';
+    expect(() => validateLevel(level)).toThrow(/tutorial/);
+  });
 });

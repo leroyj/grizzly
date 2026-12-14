@@ -19,4 +19,5 @@ export type JsonLevel = {
   levelSound: string;
   levelEndSound: string;
   characterList: JsonCharacter[];
+  tutorial?: boolean;
 };

@@ -8,6 +8,7 @@ export class ScoreBoard {
   private levelName: string;
   private messageDisplayed: string;
   private lives: number;
+  private hint: string;
 
   constructor(score: number) {
     this.score = score;
@@ -15,6 +16,7 @@ export class ScoreBoard {
     this.levelName = 'Ready?';
     this.messageDisplayed = '';
     this.lives = STARTING_LIVES;
+    this.hint = '';
   }
 
   getScore(): number {
@@ -35,6 +37,10 @@ export class ScoreBoard {
 
   setLives(lives: number) {
     this.lives = lives;
+  }
+
+  setHint(hint: string) {
+    this.hint = hint;
   }
 
   private setMessageDisplayed(messageDisplayed: string) {
@@ -87,6 +93,19 @@ export class ScoreBoard {
     context.fillStyle = 'orange';
     context.strokeText(this.levelName, 350, 60);
     context.fillText(this.levelName, 350, 60);
+    if (this.hint !== '') {
+      context.save();
+      context.globalAlpha = 0.72;
+      context.fillStyle = '#2b1a0b';
+      context.fillRect(0, GAME_HEIGHT - 42, GAME_WIDTH, 42);
+      context.globalAlpha = 1;
+      context.fillStyle = '#ffd166';
+      context.font = '22px Slackey';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(this.hint, GAME_WIDTH / 2, GAME_HEIGHT - 21);
+      context.restore();
+    }
     if (this.messageDisplayed != '') {
       context.globalAlpha = 0.4;
       context.beginPath();

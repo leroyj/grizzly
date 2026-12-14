@@ -2,6 +2,7 @@
     "levelName":"Level 1 - Tutorial",
     "levelSound":"/grizzy-theme-level1.mp4",
     "levelEndSound":"/tabodi.mp3",
+    "tutorial": true,
     "characterList":
         [
             {

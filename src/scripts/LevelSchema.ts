@@ -96,6 +96,12 @@ export function validateLevel(raw: unknown, label = 'level'): JsonLevel {
     fail(`${label}.characterList must be a non-empty array`);
   }
 
+  const rawTutorial = raw['tutorial'];
+  if (rawTutorial !== undefined && typeof rawTutorial !== 'boolean') {
+    fail(`${label}.tutorial must be a boolean`);
+  }
+  const tutorial = typeof rawTutorial === 'boolean' ? rawTutorial : undefined;
+
   return {
     levelName,
     levelSound,
@@ -103,5 +109,6 @@ export function validateLevel(raw: unknown, label = 'level'): JsonLevel {
     characterList: characterList.map((character, index) =>
       readCharacter(character, `${label}.characterList[${index}]`),
     ),
+    tutorial,
   };
 }
