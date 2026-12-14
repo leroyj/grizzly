@@ -91,3 +91,58 @@ body {
   grid-column: 2 / 4;
   grid-row: 1 / 3;
 }
+
+#touch-controls {
+  display: none;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+  #game {
+    order: 1;
+    position: relative;
+    width: 100%;
+  }
+  #touch-controls {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 520px;
+    margin: 12px auto 24px;
+    padding: 0 12px;
+    touch-action: manipulation;
+  }
+  #intro {
+    order: 3;
+    padding: 0 12px;
+  }
+  #game canvas {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    outline-width: 10px;
+  }
+  #touch-controls button {
+    font-family: 'Slackey', cursive;
+    font-size: 18px;
+    padding: 14px 8px;
+    border: 3px solid rgb(70, 35, 7);
+    border-radius: 12px;
+    background: #f0b25a;
+    color: rgb(70, 35, 7);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+    user-select: none;
+  }
+  #touch-controls button:active {
+    transform: translateY(2px);
+    background: #e09a3a;
+  }
+  #touch-controls .launch {
+    grid-column: 1 / -1;
+  }
+}
