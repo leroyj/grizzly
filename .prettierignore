@@ -1,0 +1,29 @@
+node_modules
+dist
+dist-ssr
+test-output
+yarn.lock
+
+# Art / level data are not code.
+src/levels
+public
+src/assets
+
+# Unrelated documentation / editor config.
+.github/ISSUE_TEMPLATE
+.vscode
+CODE_OF_CONDUCT.md
+TODO.md
+
+# Binary assets.
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.gif
+*.mp4
+*.mp3
+*.m4a
+*.aup3
+*.piskel
+*.drawio

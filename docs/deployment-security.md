@@ -103,7 +103,7 @@ Notes:
   external module bundle. Apply these headers at CloudFront only, because the
   Vite dev server needs looser rules for HMR.
 - Redirect HTTP to HTTPS at CloudFront (`Viewer protocol policy:
-  Redirect HTTP to HTTPS`).
+Redirect HTTP to HTTPS`).
 - Keep the bucket private and grant CloudFront access with an OAC.
 
 ## 3. Local deploy script

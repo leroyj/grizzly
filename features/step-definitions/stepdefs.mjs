@@ -33,19 +33,25 @@ When('I do nothing', function () {
   return true;
 });
 
-Then('I should see the homepage with the copyright {string} at the footer', async function (copyright) {
-  const element = await getDriver().findElement(By.id('footer'));
-  const elementText = await element.getText();
-  console.log('Copyright: ' + elementText);
-  expect(elementText).to.include(copyright);
-});
+Then(
+  'I should see the homepage with the copyright {string} at the footer',
+  async function (copyright) {
+    const element = await getDriver().findElement(By.id('footer'));
+    const elementText = await element.getText();
+    console.log('Copyright: ' + elementText);
+    expect(elementText).to.include(copyright);
+  },
+);
 
-Then('I shouldn\'t see the homepage with the copyright {string} at the footer', async function (copyright) {
-  const element = await getDriver().findElement(By.id('footer'));
-  const elementText = await element.getText();
-  console.log('Copyright: ' + elementText);
-  expect(elementText).to.not.include(copyright);
-});
+Then(
+  "I shouldn't see the homepage with the copyright {string} at the footer",
+  async function (copyright) {
+    const element = await getDriver().findElement(By.id('footer'));
+    const elementText = await element.getText();
+    console.log('Copyright: ' + elementText);
+    expect(elementText).to.not.include(copyright);
+  },
+);
 
 After(async function (scenario) {
   if (scenario.result?.status === Status.FAILED && driver) {

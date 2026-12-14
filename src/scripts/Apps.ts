@@ -1,3 +1,4 @@
+import { logger } from './logger';
 import { GameEnvironment } from './gameEnvironment';
 import { ScoreBoard } from './ScoreBoard';
 import { Keyboarder } from './Keyboarder';
@@ -14,10 +15,15 @@ const levelArray: JsonLevel[] = [level1, level2, level3, level4].map((raw, index
 
 let level = 0;
 const gameElement: Element =
-  document.getElementById('game') ?? (() => { throw new Error('ERROR: No game Element in HTML page'); })();
+  document.getElementById('game') ??
+  (() => {
+    throw new Error('ERROR: No game Element in HTML page');
+  })();
 const musicWrapperElement: Element =
   document.getElementById('music-player') ??
-  (() => { throw new Error('ERROR: No music-wrapper Element in HTML page'); })();
+  (() => {
+    throw new Error('ERROR: No music-wrapper Element in HTML page');
+  })();
 
 let currentScore = 0;
 let score: ScoreBoard = new ScoreBoard(currentScore);
@@ -27,23 +33,27 @@ window.addEventListener('load', function () {
   new GameEnvironment(levelArray[level], score, keyboarder, level);
 });
 
-gameElement.addEventListener('nextLevel', function (event: Event) {
-  const levelIndex = (<CustomEvent<number>>event).detail;
-  if (levelIndex !== level) {
-    // Stale event from an environment that is no longer current.
-    console.warn(`[APP] Ignoring nextLevel event for level ${levelIndex} while on level ${level}`);
-    return;
-  }
-  event.stopImmediatePropagation();
-  level += 1;
-  if (level >= levelArray.length) {
-    score.displayGameOver();
-    return;
-  }
-  currentScore = score.getScore();
-  gameElement.replaceChildren();
-  musicWrapperElement.replaceChildren();
-  keyboarder.reinitialize();
-  score = new ScoreBoard(currentScore);
-  new GameEnvironment(levelArray[level], score, keyboarder, level);
-}, false);
+gameElement.addEventListener(
+  'nextLevel',
+  function (event: Event) {
+    const levelIndex = (<CustomEvent<number>>event).detail;
+    if (levelIndex !== level) {
+      // Stale event from an environment that is no longer current.
+      logger.warn(`[APP] Ignoring nextLevel event for level ${levelIndex} while on level ${level}`);
+      return;
+    }
+    event.stopImmediatePropagation();
+    level += 1;
+    if (level >= levelArray.length) {
+      score.displayGameOver();
+      return;
+    }
+    currentScore = score.getScore();
+    gameElement.replaceChildren();
+    musicWrapperElement.replaceChildren();
+    keyboarder.reinitialize();
+    score = new ScoreBoard(currentScore);
+    new GameEnvironment(levelArray[level], score, keyboarder, level);
+  },
+  false,
+);
