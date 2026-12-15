@@ -24,8 +24,9 @@ in `devDependencies`.
 `yarn test` uses Selenium Manager; no chromedriver install is needed. Set
 `HEADED=1` to watch the browser.
 
-In development, append `?level=N` (0-based) to preview a level, e.g.
-`http://localhost:5173/?level=4` opens Level 5.
+In development, append `?level=N` (1-based) to preview a level, e.g.
+`http://localhost:5173/?level=3` opens Level 3. The same query parameter works
+on the deployed site.
 
 ## Code map
 

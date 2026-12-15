@@ -7,6 +7,7 @@ import level6 from '../levels/level6.json';
 import level7 from '../levels/level7.json';
 import { GameSession } from './GameSession';
 import { JsonLevel } from './JsonLevelType';
+import { levelIndexFromSearch } from './levelParam';
 import { bindTouchControls } from './TouchControls';
 import { validateLevel } from './LevelSchema';
 
@@ -15,14 +16,8 @@ const levels: JsonLevel[] = [level1, level2, level3, level4, level5, level6, lev
 );
 
 window.addEventListener('load', function () {
-  // In dev, ?level=N (0-based) previews a specific level.
-  const requestedLevel = import.meta.env.DEV
-    ? Number(new URLSearchParams(window.location.search).get('level') ?? '0')
-    : 0;
-  const startIndex =
-    Number.isInteger(requestedLevel) && requestedLevel >= 0 && requestedLevel < levels.length
-      ? requestedLevel
-      : 0;
+  // ?level=N (1-based) opens a specific level, e.g. ?level=3 for Level 3.
+  const startIndex = levelIndexFromSearch(window.location.search, levels.length);
   new GameSession(levels).start(startIndex);
   const touchControls = document.getElementById('touch-controls');
   if (touchControls) {
