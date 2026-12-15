@@ -8,7 +8,7 @@ You can play the game by visiting the [demo website](https://grizzly.djoo.org/)!
 
 ## Development
 
-Requirements: Node `>=22.12` (see `.nvmrc`) and Yarn 1.x.
+Requirements: Node `>=24` (see `.nvmrc`) and Yarn 1.x.
 
 ```bash
 yarn install          # install dependencies (lockfile is committed)
