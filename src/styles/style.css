@@ -49,6 +49,66 @@ body {
   display: none;
 }
 
+#tuning-console {
+  margin-top: 12px;
+  padding: 12px;
+  border: 3px solid #3c230f;
+  border-radius: 12px;
+  background: rgba(43, 26, 11, 0.55);
+  color: #ffe0a3;
+  font-size: 14px;
+}
+
+#tuning-console h2 {
+  margin: 0 0 6px;
+  color: #ffd166;
+  font-family: 'Slackey', cursive;
+  font-size: 20px;
+}
+
+#tuning-console .tuning-level {
+  margin: 0 0 8px;
+  font-weight: bold;
+}
+
+#tuning-console label {
+  display: grid;
+  grid-template-columns: 58px 1fr 44px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#tuning-console input[type='range'] {
+  width: 100%;
+}
+
+#tuning-console input[type='number'] {
+  width: 64px;
+  padding: 3px 4px;
+}
+
+#tuning-console output {
+  text-align: right;
+}
+
+#tuning-console button {
+  margin-top: 4px;
+  padding: 8px 14px;
+  border: 2px solid #3c230f;
+  border-radius: 10px;
+  background: #f0b25a;
+  color: #3c230f;
+  font-family: 'Slackey', cursive;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+#tuning-console button:hover,
+#tuning-console button:focus-visible {
+  background: #ffd166;
+}
+
 @media (max-width: 900px), (pointer: coarse) {
   .wrapper {
     display: flex;

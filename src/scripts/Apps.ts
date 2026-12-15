@@ -8,6 +8,7 @@ import level7 from '../levels/level7.json';
 import { GameSession } from './GameSession';
 import { JsonLevel } from './JsonLevelType';
 import { levelIndexFromSearch } from './levelParam';
+import { TuningConsole } from './TuningConsole';
 import { bindTouchControls } from './TouchControls';
 import { validateLevel } from './LevelSchema';
 
@@ -18,7 +19,12 @@ const levels: JsonLevel[] = [level1, level2, level3, level4, level5, level6, lev
 window.addEventListener('load', function () {
   // ?level=N (1-based) opens a specific level, e.g. ?level=3 for Level 3.
   const startIndex = levelIndexFromSearch(window.location.search, levels.length);
-  new GameSession(levels).start(startIndex);
+  const session = new GameSession(levels);
+  const tuningContainer = document.getElementById('tuning-console');
+  if (tuningContainer) {
+    new TuningConsole(session, tuningContainer);
+  }
+  session.start(startIndex);
   const touchControls = document.getElementById('touch-controls');
   if (touchControls) {
     bindTouchControls(touchControls);

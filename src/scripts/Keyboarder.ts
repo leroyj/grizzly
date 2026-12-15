@@ -8,6 +8,14 @@ export type KeyState = {
   ENTER: boolean;
 };
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+}
+
 function emptyKeyState(): KeyState {
   return {
     DOWN: false,
@@ -42,6 +50,9 @@ export class Keyboarder {
   }
 
   keyDownHandle(event: KeyboardEvent) {
+    if (isTypingTarget(event.target)) {
+      return; // Never hijack keys typed in a form field.
+    }
     if (event.defaultPrevented) {
       return; // Do nothing if the event was already processed
     }
@@ -83,6 +94,9 @@ export class Keyboarder {
   }
 
   keyUpHandle(event: KeyboardEvent) {
+    if (isTypingTarget(event.target)) {
+      return; // Never hijack keys typed in a form field.
+    }
     if (event.defaultPrevented) {
       return; // Do nothing if the event was already processed
     }

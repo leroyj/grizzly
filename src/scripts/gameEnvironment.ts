@@ -19,6 +19,7 @@ import { ScoreBoard } from './ScoreBoard';
 import { Keyboarder } from './Keyboarder';
 import { GameEnv, GameObject } from './GameObject';
 import { nextTutorialStep, TUTORIAL_HINTS, TutorialStep } from './tutorial';
+import type { Tuning } from './tuning';
 
 type EndReason = 'completed' | 'failed';
 
@@ -45,7 +46,7 @@ export class GameEnvironment implements GameEnv {
   private remainingAmmunitions: number;
   private levelIndex: number;
   private readonly audioManager: AudioManager;
-  private readonly wind: number;
+  private wind: number;
   private remainingTargets = 0;
   private pendingFailure = false;
   private endReason: EndReason | null = null;
@@ -382,6 +383,16 @@ export class GameEnvironment implements GameEnv {
 
   getWind(): number {
     return this.wind;
+  }
+
+  /** Live tuning from the console: wind, aim and ammunition. */
+  applyTuning(tuning: Tuning): void {
+    this.wind = tuning.wind;
+    this.scoreBoard.setWind(tuning.wind);
+    const bear = this.gameObjectList.find((gameObject) => gameObject.name === 'Grizzly') as
+      Character | undefined;
+    bear?.throwBehavior.setAim?.(tuning.angle, tuning.power);
+    bear?.throwBehavior.setAmmunition?.(tuning.ammunition);
   }
 
   levelcompleted(): void {

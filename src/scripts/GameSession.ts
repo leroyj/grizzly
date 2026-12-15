@@ -6,6 +6,7 @@ import { Keyboarder } from './Keyboarder';
 import { JsonLevel } from './JsonLevelType';
 import { logger } from './logger';
 import { ScoreBoard } from './ScoreBoard';
+import { applyTuningToLevel, Tuning } from './tuning';
 
 function getGameElement(): Element {
   return (
@@ -28,6 +29,7 @@ export class GameSession {
   private readonly keyboarder = new Keyboarder();
   private readonly audioManager = new AudioManager();
   private gameOverSplash: GameOverSplash | null = null;
+  private environment: GameEnvironment | null = null;
   private readonly levels: JsonLevel[];
   private readonly gameElement: Element;
   private started = false;
@@ -68,7 +70,28 @@ export class GameSession {
     this.levelIndex = index;
     this.score.setLives(this.lives);
     this.levelStartScore = this.score.getScore();
-    new GameEnvironment(this.levels[index], this.score, this.keyboarder, this.audioManager, index);
+    this.environment = new GameEnvironment(
+      this.levels[index],
+      this.score,
+      this.keyboarder,
+      this.audioManager,
+      index,
+    );
+    this.gameElement.dispatchEvent(new CustomEvent('levelStarted', { detail: index }));
+  }
+
+  getLevelIndex(): number {
+    return this.levelIndex;
+  }
+
+  getCurrentLevel(): JsonLevel {
+    return this.levels[this.levelIndex];
+  }
+
+  /** Apply live tuning to the running level and keep the level data in sync. */
+  applyTuning(tuning: Tuning): void {
+    this.levels[this.levelIndex] = applyTuningToLevel(this.levels[this.levelIndex], tuning);
+    this.environment?.applyTuning(tuning);
   }
 
   private readonly onNextLevel = (event: Event) => {

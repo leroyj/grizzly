@@ -10,6 +10,8 @@ export interface ThrowBehavior {
   throwProjectile?(): void;
   update(currentTime: DOMHighResTimeStamp): void;
   draw(context: CanvasRenderingContext2D): void;
+  setAim?(angle: number, power: number): void;
+  setAmmunition?(ammunition: number): void;
 }
 
 export class ThrowNot implements ThrowBehavior {
@@ -94,6 +96,19 @@ export class ThrowBalistics implements ThrowBehavior {
     this.yInitialVelocityVector = velocity.y;
     this.xNormalizedVelocityVector = velocity.normalizedX;
     this.yNormalizedVelocityVector = velocity.normalizedY;
+  }
+
+  /** Live tuning: change the aim without restarting the level. */
+  setAim(angle: number, power: number): void {
+    this.angleOfVelocityVector = angle;
+    this.powerAsNormOfVelocityVector = power;
+    this.computeSpeedVector();
+  }
+
+  /** Live tuning: change the remaining ammunition. */
+  setAmmunition(ammunition: number): void {
+    this.remainingAmmunitions = ammunition;
+    this.gameEnv.setremainingAmmunitions(ammunition);
   }
 
   /**
