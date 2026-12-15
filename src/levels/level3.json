@@ -22,7 +22,7 @@
             "name": "Chicken",
             "zIndex": "2",
             "imagePath": "/chicken.png",
-            "positionX": 160,
+            "positionX": 760,
             "positionY": 100,
             "moveBehavior": "MoveFromRightToleft",
             "throwBehavior": "ThrowNot",

@@ -4,6 +4,8 @@ export const GAME_HEIGHT = 600;
 export const TARGET_FPS = 40;
 export const SPRITE_FRAME_COUNT = 8;
 export const LEVEL_TRANSITION_DELAY_MS = 1500;
+/** Let the failure effect (explosion, rush, drop) play before the splash. */
+export const FAILURE_EFFECT_DELAY_MS = 2000;
 
 /** World bounds and physics. */
 export const GROUND_Y = 550;

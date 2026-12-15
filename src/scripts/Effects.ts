@@ -67,20 +67,23 @@ export class Dropping extends GameObject {
   readonly kind = 'particle' as const;
   private velocityY = 0;
   private readonly targetY: number;
+  private readonly onLand?: () => void;
 
-  constructor(x: number, y: number, targetY: number) {
+  constructor(x: number, y: number, targetY: number, onLand?: () => void) {
     super();
     this.name = 'dropping';
     this.zIndex = '40';
     this.positionX = x;
     this.positionY = y;
     this.targetY = targetY;
+    this.onLand = onLand;
   }
 
   update(): void {
     this.velocityY += 0.4;
     this.positionY += this.velocityY;
     if (this.positionY >= this.targetY) {
+      this.onLand?.();
       this.outOfGame = true;
     }
   }

@@ -46,6 +46,7 @@ export class Character extends GameObject {
   hazard?: HazardKind;
   runToWindow: boolean;
   scale: number;
+  hitFlash: number;
 
   constructor(character: JsonCharacter, gameEnv: GameEnv) {
     super();
@@ -64,6 +65,7 @@ export class Character extends GameObject {
     this.hazard = character.hazard;
     this.runToWindow = false;
     this.scale = 1;
+    this.hitFlash = 0;
 
     this.moveBehavior = createMoveBehavior(character.moveBehavior);
     this.throwBehavior = createThrowBehavior(character.throwBehavior, {
@@ -81,6 +83,9 @@ export class Character extends GameObject {
   }
 
   update(currentTime: DOMHighResTimeStamp) {
+    if (this.hitFlash > 0) {
+      this.hitFlash = Math.max(0, this.hitFlash - 0.05);
+    }
     if (this.runToWindow) {
       // The lemming rushes at the window until it fills the canvas.
       this.scale += 0.15;
@@ -97,7 +102,7 @@ export class Character extends GameObject {
     const frameWidth = this.image.width / SPRITE_FRAME_COUNT;
     const centerX = this.positionX + frameWidth / 2;
     const centerY = this.positionY + this.image.height / 2;
-    const transformed = this.spin || this.scale !== 1;
+    const transformed = this.spin || this.scale !== 1 || this.hitFlash > 0;
     if (transformed) {
       context.save();
       context.translate(centerX, centerY);
@@ -106,6 +111,9 @@ export class Character extends GameObject {
       }
       context.scale(this.scale, this.scale);
       context.translate(-centerX, -centerY);
+      if (this.hitFlash > 0) {
+        context.filter = `brightness(${1 + this.hitFlash * 2})`;
+      }
     }
     this.drawSprite(
       context,

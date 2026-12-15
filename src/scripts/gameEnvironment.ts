@@ -1,4 +1,5 @@
 import {
+  FAILURE_EFFECT_DELAY_MS,
   GAME_HEIGHT,
   GAME_WIDTH,
   LANDING_Y,
@@ -51,6 +52,8 @@ export class GameEnvironment implements GameEnv {
   private failureMessage = '';
   private ending = false;
   private endTime = 0;
+  private effectUntil = 0;
+  private messageShown = false;
   private tutorialStep: TutorialStep | null = null;
 
   constructor(
@@ -171,19 +174,23 @@ export class GameEnvironment implements GameEnv {
       const currentTime = timestamp - startTime;
 
       if (this.endReason && !this.ending) {
-        // Enter the ending phase: show the banner but keep animating the
-        // explosion / growing lemming for the transition duration.
         this.ending = true;
-        this.endTime = timestamp + LEVEL_TRANSITION_DELAY_MS;
         this.canvas.dataset.ending = this.endReason;
-        this.canvas.dataset.message = this.failureMessage;
         this.audioManager.stopLoop();
         this.scoreBoard.setHint('');
         if (this.endReason === 'completed') {
           this.scoreBoard.displayLevelCompleted();
           this.audioManager.playOnce(this.levelEndSound);
+          this.canvas.dataset.message = '';
+          this.messageShown = true;
+          this.endTime = timestamp + LEVEL_TRANSITION_DELAY_MS;
         } else {
-          this.scoreBoard.displayLevelFailed(this.failureMessage || 'Out of fish!');
+          // Let the failure effect (explosion, rush, dropping) play before
+          // the failure splash appears.
+          this.canvas.dataset.message = '';
+          this.messageShown = false;
+          this.effectUntil = timestamp + FAILURE_EFFECT_DELAY_MS;
+          this.endTime = this.effectUntil + LEVEL_TRANSITION_DELAY_MS;
         }
         this.draw();
       }
@@ -191,6 +198,12 @@ export class GameEnvironment implements GameEnv {
       this.reqId = requestAnimationFrame(animate);
 
       if (this.ending) {
+        if (this.endReason === 'failed' && !this.messageShown && timestamp >= this.effectUntil) {
+          const message = this.failureMessage || 'Out of fish!';
+          this.scoreBoard.displayLevelFailed(message);
+          this.canvas.dataset.message = message;
+          this.messageShown = true;
+        }
         if (timestamp >= this.endTime) {
           window.cancelAnimationFrame(this.reqId);
           const eventName = this.endReason === 'completed' ? 'nextLevel' : 'levelFailed';
@@ -305,6 +318,9 @@ export class GameEnvironment implements GameEnv {
         character.positionX + character.image.width / SPRITE_FRAME_COUNT / 2,
         character.positionY + character.image.height,
         bear.positionY + 20,
+        () => {
+          bear.hitFlash = 1;
+        },
       ),
     );
   }
