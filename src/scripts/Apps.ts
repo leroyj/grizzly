@@ -7,7 +7,7 @@ import level6 from '../levels/level6.json';
 import level7 from '../levels/level7.json';
 import { GameSession } from './GameSession';
 import { JsonLevel } from './JsonLevelType';
-import { levelIndexFromSearch } from './levelParam';
+import { consoleEnabledFromSearch, levelIndexFromSearch } from './levelParam';
 import { TuningConsole } from './TuningConsole';
 import { bindTouchControls } from './TouchControls';
 import { validateLevel } from './LevelSchema';
@@ -21,7 +21,7 @@ window.addEventListener('load', function () {
   const startIndex = levelIndexFromSearch(window.location.search, levels.length);
   const session = new GameSession(levels);
   const tuningContainer = document.getElementById('tuning-console');
-  if (tuningContainer) {
+  if (tuningContainer && consoleEnabledFromSearch(window.location.search)) {
     new TuningConsole(session, tuningContainer);
   }
   session.start(startIndex);

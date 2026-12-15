@@ -26,7 +26,7 @@ in `devDependencies`.
 
 In development, append `?level=N` (1-based) to preview a level, e.g.
 `http://localhost:5173/?level=3` opens Level 3. The same query parameter works
-on the deployed site.
+on the deployed site. Add `?console=true` to show the level tuning console.
 
 ## Code map
 

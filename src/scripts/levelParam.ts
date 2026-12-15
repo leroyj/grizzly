@@ -21,3 +21,15 @@ export function levelIndexFromSearch(search: string, levelCount: number): number
   }
   return index;
 }
+
+/**
+ * The tuning console is opt-in: `?console=true` (or `?console`, `?console=1`,
+ * `yes`, `on`) enables it. Anything else keeps it hidden.
+ */
+export function consoleEnabledFromSearch(search: string): boolean {
+  const value = new URLSearchParams(search).get('console');
+  if (value === null) {
+    return false;
+  }
+  return ['', '1', 'true', 'yes', 'on'].includes(value.toLowerCase());
+}

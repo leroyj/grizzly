@@ -282,7 +282,7 @@ export class GameEnvironment implements GameEnv {
     }
     const bear = characterList.find((character) => character.name === 'Grizzly');
     for (const character of characterList) {
-      if (!character.hazard) {
+      if (!character.hazard || character.outOfGame) {
         continue;
       }
       if (character.hazard === 'dropOnBear') {

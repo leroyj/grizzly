@@ -121,10 +121,11 @@
             "throwPower": 0,
             "thrownObjectImagePath": "",
             "throwAmmunition": 0,
-            "collisionDetection": false,
-            "pointsToScore": 0,
+            "collisionDetection": true,
+            "pointsToScore": 25,
             "spin": true,
-            "hazard": "runToWindow"
+            "hazard": "runToWindow",
+            "hitSound": "lemming"
         },
         {
             "name": "Grizzly",

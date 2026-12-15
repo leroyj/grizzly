@@ -59,6 +59,10 @@ body {
   font-size: 14px;
 }
 
+#tuning-console:empty {
+  display: none;
+}
+
 #tuning-console h2 {
   margin: 0 0 6px;
   color: #ffd166;

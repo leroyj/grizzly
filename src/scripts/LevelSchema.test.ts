@@ -162,4 +162,11 @@ describe('validateLevel', () => {
       'runToWindow',
     );
   });
+
+  it('makes the level 7 wind lemming hittable', () => {
+    const wind = validateLevel(level7).characterList.find((c) => c.name === 'Wind lemming');
+    expect(wind?.collisionDetection).toBe(true);
+    expect(wind?.pointsToScore).toBeGreaterThan(0);
+    expect(wind?.hitSound).toBe('lemming');
+  });
 });
