@@ -71,10 +71,11 @@ describe('MoveFromRightToleft', () => {
 });
 
 describe('MoveWind', () => {
-  it('blows left and wraps around to the right', () => {
+  it('drifts left and falls, wrapping on both axes', () => {
     const move = new MoveWind();
-    expect(move.move(100, 50)).toEqual([99, 50]);
-    expect(move.move(-33, 50)).toEqual([800, 50]);
+    expect(move.move(100, 50)).toEqual([99, 51]);
+    expect(move.move(-33, 50)).toEqual([800, 51]);
+    expect(move.move(100, 621)).toEqual([99, -60]);
   });
 });
 

@@ -57,6 +57,21 @@ function readOptionalNumber(
   return value;
 }
 
+function readOptionalBoolean(
+  source: Record<string, unknown>,
+  key: string,
+  context: string,
+): boolean | undefined {
+  const value = source[key];
+  if (value === undefined) {
+    return undefined;
+  }
+  if (typeof value !== 'boolean') {
+    fail(`${context}.${key} must be a boolean`);
+  }
+  return value;
+}
+
 function readAssetPath(
   source: Record<string, unknown>,
   key: string,
@@ -113,6 +128,7 @@ function readCharacter(raw: unknown, context: string): JsonCharacter {
     collisionDetection: readBoolean(raw, 'collisionDetection', context),
     pointsToScore: readNumber(raw, 'pointsToScore', context),
     hitSound: readHitSound(raw, 'hitSound', context),
+    spin: readOptionalBoolean(raw, 'spin', context),
   };
 }
 

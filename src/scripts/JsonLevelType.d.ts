@@ -15,6 +15,7 @@ export type JsonCharacter = {
   collisionDetection: boolean;
   pointsToScore: number;
   hitSound?: HitSound;
+  spin?: boolean;
 };
 
 export type JsonLevel = {

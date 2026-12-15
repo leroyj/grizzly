@@ -40,6 +40,8 @@ export class Character extends GameObject {
   collisionDetection: boolean;
   pointsToScore: number;
   hitSound: HitSound;
+  spin: boolean;
+  rotation: number;
 
   constructor(character: JsonCharacter, gameEnv: GameEnv) {
     super();
@@ -53,6 +55,8 @@ export class Character extends GameObject {
     this.collisionDetection = character.collisionDetection;
     this.pointsToScore = character.pointsToScore;
     this.hitSound = character.hitSound ?? 'lemming';
+    this.spin = character.spin ?? false;
+    this.rotation = 0;
 
     this.moveBehavior = createMoveBehavior(character.moveBehavior);
     this.throwBehavior = createThrowBehavior(character.throwBehavior, {
@@ -74,17 +78,37 @@ export class Character extends GameObject {
     this.throwBehavior.update(currentTime);
     this.offsetOfSprite += 1;
     if (this.offsetOfSprite >= SPRITE_FRAME_COUNT) this.offsetOfSprite -= SPRITE_FRAME_COUNT;
+    if (this.spin) this.rotation = (this.rotation + 0.18) % (Math.PI * 2);
   }
 
   draw(context: CanvasRenderingContext2D) {
-    this.drawSprite(
-      context,
-      this.image,
-      this.positionX,
-      this.positionY,
-      SPRITE_FRAME_COUNT,
-      Math.floor(this.offsetOfSprite),
-    );
+    if (this.spin) {
+      const frameWidth = this.image.width / SPRITE_FRAME_COUNT;
+      const centerX = this.positionX + frameWidth / 2;
+      const centerY = this.positionY + this.image.height / 2;
+      context.save();
+      context.translate(centerX, centerY);
+      context.rotate(this.rotation);
+      context.translate(-centerX, -centerY);
+      this.drawSprite(
+        context,
+        this.image,
+        this.positionX,
+        this.positionY,
+        SPRITE_FRAME_COUNT,
+        Math.floor(this.offsetOfSprite),
+      );
+      context.restore();
+    } else {
+      this.drawSprite(
+        context,
+        this.image,
+        this.positionX,
+        this.positionY,
+        SPRITE_FRAME_COUNT,
+        Math.floor(this.offsetOfSprite),
+      );
+    }
     this.throwBehavior.draw(context);
   }
 

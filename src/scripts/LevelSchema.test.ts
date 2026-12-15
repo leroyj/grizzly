@@ -82,6 +82,30 @@ describe('validateLevel', () => {
     expect(() => validateLevel(level)).toThrow(/wind/i);
   });
 
+  it('rejects a non-boolean spin flag', () => {
+    const level = asMutableLevel(level7);
+    level.characterList[0].spin = 'yes';
+    expect(() => validateLevel(level)).toThrow(/spin/i);
+  });
+
+  it('places level 5 targets on the set and parachutes level 6 lemmings', () => {
+    const level5Validated = validateLevel(level5);
+    expect(
+      level5Validated.characterList.find((c) => c.name === 'Lemming1')?.positionY,
+    ).toBeGreaterThan(400);
+
+    const level6Validated = validateLevel(level6);
+    expect(level6Validated.characterList.find((c) => c.name === 'Lemming1')?.imagePath).toBe(
+      '/lemming-parachute.png',
+    );
+  });
+
+  it('gives level 7 six coloured leaves and a spinning lemming', () => {
+    const level7Validated = validateLevel(level7);
+    expect(level7Validated.characterList.filter((c) => c.name.startsWith('Leaf')).length).toBe(6);
+    expect(level7Validated.characterList.find((c) => c.name === 'Wind lemming')?.spin).toBe(true);
+  });
+
   it('rejects an unknown hit sound', () => {
     const level = asMutableLevel(level1);
     level.characterList[1].hitSound = 'kazoo';
