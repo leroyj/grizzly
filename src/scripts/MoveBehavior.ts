@@ -70,7 +70,7 @@ export class MoveFromTopToGround implements MoveBehavior {
   rangeX = 0;
   move(positionX: number, positionY: number): [number, number] {
     if (positionY < 500) {
-      positionY += 0.5;
+      positionY += 1;
       if (this.rangeX < -1 || this.rangeX > 1) {
         this.directionX *= -1;
       }

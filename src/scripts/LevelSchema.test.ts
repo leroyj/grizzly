@@ -136,4 +136,30 @@ describe('validateLevel', () => {
       'zenithal',
     );
   });
+
+  it('rejects an unknown hazard', () => {
+    const level = asMutableLevel(level6);
+    level.characterList[0].hazard = 'ufo';
+    expect(() => validateLevel(level)).toThrow(/hazard/i);
+  });
+
+  it('wires the requested hazards on levels 3, 6 and 7', () => {
+    const level3Validated = validateLevel(level3);
+    expect(level3Validated.characterList.find((c) => c.name === 'Chicken')?.hazard).toBe(
+      'dropOnBear',
+    );
+
+    const level6Validated = validateLevel(level6);
+    expect(level6Validated.characterList.find((c) => c.name === 'Zenithal1')?.hazard).toBe(
+      'explode',
+    );
+    expect(level6Validated.characterList.find((c) => c.name === 'Lemming1')?.hazard).toBe(
+      'runToWindow',
+    );
+
+    const level7Validated = validateLevel(level7);
+    expect(level7Validated.characterList.find((c) => c.name === 'Wind lemming')?.hazard).toBe(
+      'runToWindow',
+    );
+  });
 });

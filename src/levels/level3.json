@@ -22,7 +22,7 @@
             "name": "Chicken",
             "zIndex": "2",
             "imagePath": "/chicken.png",
-            "positionX": 800,
+            "positionX": 160,
             "positionY": 100,
             "moveBehavior": "MoveFromRightToleft",
             "throwBehavior": "ThrowNot",
@@ -32,7 +32,8 @@
             "throwAmmunition": 0,
             "collisionDetection": true,
             "pointsToScore": 1,
-            "hitSound": "chicken"
+            "hitSound": "chicken",
+            "hazard": "dropOnBear"
         },
         {
             "name": "Grizzly",

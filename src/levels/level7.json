@@ -114,7 +114,7 @@
             "zIndex": "9",
             "imagePath": "/lemming.png",
             "positionX": 780,
-            "positionY": 120,
+            "positionY": 300,
             "moveBehavior": "MoveWind",
             "throwBehavior": "ThrowNot",
             "throwAngle": 0,
@@ -123,7 +123,8 @@
             "throwAmmunition": 0,
             "collisionDetection": false,
             "pointsToScore": 0,
-            "spin": true
+            "spin": true,
+            "hazard": "runToWindow"
         },
         {
             "name": "Grizzly",

@@ -79,9 +79,9 @@ export class ScoreBoard {
     logger.debug('-=< ' + this.levelName + ' Completed! >=-');
   }
 
-  displayLevelFailed() {
-    this.setMessageDisplayed('Out of fish!');
-    logger.debug('-> OUT OF FISH! <-');
+  displayLevelFailed(message: string) {
+    this.setMessageDisplayed(message);
+    logger.debug('-> ' + message + ' <-');
   }
 
   draw(context: CanvasRenderingContext2D) {

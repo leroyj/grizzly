@@ -26,6 +26,9 @@ export const CHARACTER_COLLISION_SCALE = 0.7;
 /** Player progression. */
 export const STARTING_LIVES = 3;
 
+/** Y at which a descending hazard is considered to have landed. */
+export const LANDING_Y = 500;
+
 /** Collision particles. */
 export const PARTICLE_COUNT = 10;
 export const PARTICLE_LIFETIME_FRAMES = 28;

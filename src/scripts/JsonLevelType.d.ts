@@ -1,4 +1,5 @@
 import type { HitSound } from './hitSounds';
+import type { HazardKind } from './hazards';
 
 export type JsonCharacter = {
   name: string;
@@ -16,6 +17,7 @@ export type JsonCharacter = {
   pointsToScore: number;
   hitSound?: HitSound;
   spin?: boolean;
+  hazard?: HazardKind;
 };
 
 export type JsonLevel = {

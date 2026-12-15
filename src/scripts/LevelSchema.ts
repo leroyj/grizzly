@@ -1,4 +1,5 @@
 import type { JsonCharacter, JsonLevel } from './JsonLevelType';
+import { HAZARDS, isHazard, HazardKind } from './hazards';
 import { HIT_SOUNDS, isHitSound, HitSound } from './hitSounds';
 import { hasMoveBehavior } from './MoveBehavior';
 import { hasThrowBehavior } from './ThrowBehavior';
@@ -72,6 +73,21 @@ function readOptionalBoolean(
   return value;
 }
 
+function readHazard(
+  source: Record<string, unknown>,
+  key: string,
+  context: string,
+): HazardKind | undefined {
+  const value = source[key];
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!isHazard(value)) {
+    fail(`${context}.${key} must be a supported hazard (${HAZARDS.join(', ')})`);
+  }
+  return value;
+}
+
 function readAssetPath(
   source: Record<string, unknown>,
   key: string,
@@ -129,6 +145,7 @@ function readCharacter(raw: unknown, context: string): JsonCharacter {
     pointsToScore: readNumber(raw, 'pointsToScore', context),
     hitSound: readHitSound(raw, 'hitSound', context),
     spin: readOptionalBoolean(raw, 'spin', context),
+    hazard: readHazard(raw, 'hazard', context),
   };
 }
 

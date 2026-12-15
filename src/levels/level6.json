@@ -38,7 +38,7 @@
             "zIndex": "11",
             "imagePath": "/zenithal-drop.png",
             "positionX": 250,
-            "positionY": 80,
+            "positionY": 180,
             "moveBehavior": "MoveFromTopToGround",
             "throwBehavior": "ThrowNot",
             "throwAngle": 0,
@@ -47,14 +47,15 @@
             "throwAmmunition": 0,
             "collisionDetection": true,
             "pointsToScore": 100,
-            "hitSound": "zenithal"
+            "hitSound": "zenithal",
+            "hazard": "explode"
         },
         {
             "name": "Zenithal2",
             "zIndex": "11",
             "imagePath": "/zenithal-drop.png",
             "positionX": 650,
-            "positionY": 100,
+            "positionY": 200,
             "moveBehavior": "MoveFromTopToGround",
             "throwBehavior": "ThrowNot",
             "throwAngle": 0,
@@ -63,7 +64,8 @@
             "throwAmmunition": 0,
             "collisionDetection": true,
             "pointsToScore": 100,
-            "hitSound": "zenithal"
+            "hitSound": "zenithal",
+            "hazard": "explode"
         },
         {
             "name": "Lemming1",
@@ -79,7 +81,8 @@
             "throwAmmunition": 0,
             "collisionDetection": true,
             "pointsToScore": 10,
-            "hitSound": "lemming"
+            "hitSound": "lemming",
+            "hazard": "runToWindow"
         },
         {
             "name": "Lemming2",
@@ -95,7 +98,8 @@
             "throwAmmunition": 0,
             "collisionDetection": true,
             "pointsToScore": 10,
-            "hitSound": "lemming"
+            "hitSound": "lemming",
+            "hazard": "runToWindow"
         },
         {
             "name": "Lemming3",
@@ -111,7 +115,8 @@
             "throwAmmunition": 0,
             "collisionDetection": true,
             "pointsToScore": 10,
-            "hitSound": "lemming"
+            "hitSound": "lemming",
+            "hazard": "runToWindow"
         },
         {
             "name": "Lemming4",
@@ -127,7 +132,8 @@
             "throwAmmunition": 0,
             "collisionDetection": true,
             "pointsToScore": 10,
-            "hitSound": "lemming"
+            "hitSound": "lemming",
+            "hazard": "runToWindow"
         }
     ]
 }

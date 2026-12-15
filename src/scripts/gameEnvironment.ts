@@ -1,6 +1,7 @@
 import {
   GAME_HEIGHT,
   GAME_WIDTH,
+  LANDING_Y,
   LEVEL_TRANSITION_DELAY_MS,
   PARTICLE_COUNT,
   SPRITE_FRAME_COUNT,
@@ -11,6 +12,7 @@ import { AudioManager } from './AudioManager';
 import { boxesOverlap } from './collision';
 import { JsonLevel } from './JsonLevelType';
 import { Character, Projectile } from './Characters';
+import { Dropping, LemmingBurst } from './Effects';
 import { Particle } from './Particle';
 import { ScoreBoard } from './ScoreBoard';
 import { Keyboarder } from './Keyboarder';
@@ -18,6 +20,8 @@ import { GameEnv, GameObject } from './GameObject';
 import { nextTutorialStep, TUTORIAL_HINTS, TutorialStep } from './tutorial';
 
 type EndReason = 'completed' | 'failed';
+
+const OVERFLOW_LEMMINGS = 24;
 
 function getGameElement(): Element {
   return (
@@ -44,6 +48,9 @@ export class GameEnvironment implements GameEnv {
   private remainingTargets = 0;
   private pendingFailure = false;
   private endReason: EndReason | null = null;
+  private failureMessage = '';
+  private ending = false;
+  private endTime = 0;
   private tutorialStep: TutorialStep | null = null;
 
   constructor(
@@ -151,7 +158,7 @@ export class GameEnvironment implements GameEnv {
     let then = startTime;
 
     const animate = (timestamp: DOMHighResTimeStamp) => {
-      if (this.keyboarder.keyState.ESCAPE) {
+      if (!this.ending && this.keyboarder.keyState.ESCAPE) {
         this.keyboarder.reinitialize();
         if (window.confirm('Reset the game? Current progress will be lost.')) {
           window.cancelAnimationFrame(this.reqId);
@@ -161,30 +168,43 @@ export class GameEnvironment implements GameEnv {
         }
       }
 
-      if (this.endReason) {
-        window.cancelAnimationFrame(this.reqId);
+      const currentTime = timestamp - startTime;
+
+      if (this.endReason && !this.ending) {
+        // Enter the ending phase: show the banner but keep animating the
+        // explosion / growing lemming for the transition duration.
+        this.ending = true;
+        this.endTime = timestamp + LEVEL_TRANSITION_DELAY_MS;
+        this.canvas.dataset.ending = this.endReason;
+        this.canvas.dataset.message = this.failureMessage;
         this.audioManager.stopLoop();
         this.scoreBoard.setHint('');
-        const reason = this.endReason;
-        if (reason === 'completed') {
+        if (this.endReason === 'completed') {
           this.scoreBoard.displayLevelCompleted();
           this.audioManager.playOnce(this.levelEndSound);
         } else {
-          this.scoreBoard.displayLevelFailed();
+          this.scoreBoard.displayLevelFailed(this.failureMessage || 'Out of fish!');
         }
         this.draw();
-        window.setTimeout(() => {
-          const eventName = reason === 'completed' ? 'nextLevel' : 'levelFailed';
+      }
+
+      this.reqId = requestAnimationFrame(animate);
+
+      if (this.ending) {
+        if (timestamp >= this.endTime) {
+          window.cancelAnimationFrame(this.reqId);
+          const eventName = this.endReason === 'completed' ? 'nextLevel' : 'levelFailed';
           getGameElement().dispatchEvent(new CustomEvent(eventName, { detail: this.levelIndex }));
           if (this.canvas.isConnected) {
             this.draw();
           }
-        }, LEVEL_TRANSITION_DELAY_MS);
+          return;
+        }
+        this.update(currentTime);
+        this.draw();
         return;
       }
 
-      const currentTime = timestamp - startTime;
-      this.reqId = requestAnimationFrame(animate);
       const elapsedTime = timestamp - then;
       if (elapsedTime > fpsInterval) {
         then = timestamp - (elapsedTime % fpsInterval);
@@ -231,11 +251,62 @@ export class GameEnvironment implements GameEnv {
       });
     });
 
-    this.cleanUpObjectList();
-    if (this.pendingFailure && !this.hasActiveProjectiles()) {
-      this.endReason = 'failed';
+    if (!this.ending) {
+      this.checkHazards(characterList);
+      if (this.pendingFailure && !this.hasActiveProjectiles()) {
+        this.triggerFailure('Out of fish!');
+      }
+      this.advanceTutorial();
     }
-    this.advanceTutorial();
+
+    this.cleanUpObjectList();
+  }
+
+  private checkHazards(characterList: Character[]) {
+    if (this.endReason) {
+      return;
+    }
+    const bear = characterList.find((character) => character.name === 'Grizzly');
+    for (const character of characterList) {
+      if (!character.hazard) {
+        continue;
+      }
+      if (character.hazard === 'dropOnBear') {
+        if (bear && Math.abs(character.positionX - bear.positionX) <= 24) {
+          this.spawnDropping(character, bear);
+          this.triggerFailure('Hard life!');
+        }
+        continue;
+      }
+      if (character.positionY >= LANDING_Y) {
+        if (character.hazard === 'explode') {
+          this.spawnLemmingOverflow(character);
+          character.outOfGame = true;
+          this.triggerFailure('Lemmings overflow!');
+        } else {
+          character.runToWindow = true;
+          this.triggerFailure("Lemmings are comin'!");
+        }
+      }
+    }
+  }
+
+  private spawnLemmingOverflow(character: Character) {
+    const centerX = character.positionX + character.image.width / SPRITE_FRAME_COUNT / 2;
+    const centerY = character.positionY + character.image.height / 2;
+    for (let index = 0; index < OVERFLOW_LEMMINGS; index += 1) {
+      this.gameObjectList.push(new LemmingBurst(centerX, centerY));
+    }
+  }
+
+  private spawnDropping(character: Character, bear: Character) {
+    this.gameObjectList.push(
+      new Dropping(
+        character.positionX + character.image.width / SPRITE_FRAME_COUNT / 2,
+        character.positionY + character.image.height,
+        bear.positionY + 20,
+      ),
+    );
   }
 
   private advanceTutorial() {
@@ -298,16 +369,30 @@ export class GameEnvironment implements GameEnv {
   }
 
   levelcompleted(): void {
+    if (this.endReason) {
+      return;
+    }
     this.pendingFailure = false;
     this.endReason = 'completed';
   }
 
   outOfAmmunition(): void {
+    if (this.endReason) {
+      return;
+    }
     if (this.hasActiveProjectiles()) {
       // Let the fish already in flight resolve first: they may still win.
       this.pendingFailure = true;
       return;
     }
+    this.triggerFailure('Out of fish!');
+  }
+
+  private triggerFailure(message: string) {
+    if (this.endReason) {
+      return;
+    }
+    this.failureMessage = message;
     this.endReason = 'failed';
   }
 

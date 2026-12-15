@@ -21,6 +21,7 @@ import { GameEnv, GameObject } from './GameObject';
 import { createMoveBehavior, MoveBehavior } from './MoveBehavior';
 import { createThrowBehavior, ThrowBehavior } from './ThrowBehavior';
 import type { HitSound } from './hitSounds';
+import type { HazardKind } from './hazards';
 
 /**
  * Character Class (grizzly, lemmings...)
@@ -42,6 +43,9 @@ export class Character extends GameObject {
   hitSound: HitSound;
   spin: boolean;
   rotation: number;
+  hazard?: HazardKind;
+  runToWindow: boolean;
+  scale: number;
 
   constructor(character: JsonCharacter, gameEnv: GameEnv) {
     super();
@@ -57,6 +61,9 @@ export class Character extends GameObject {
     this.hitSound = character.hitSound ?? 'lemming';
     this.spin = character.spin ?? false;
     this.rotation = 0;
+    this.hazard = character.hazard;
+    this.runToWindow = false;
+    this.scale = 1;
 
     this.moveBehavior = createMoveBehavior(character.moveBehavior);
     this.throwBehavior = createThrowBehavior(character.throwBehavior, {
@@ -74,6 +81,11 @@ export class Character extends GameObject {
   }
 
   update(currentTime: DOMHighResTimeStamp) {
+    if (this.runToWindow) {
+      // The lemming rushes at the window until it fills the canvas.
+      this.scale += 0.15;
+      return;
+    }
     [this.positionX, this.positionY] = this.moveBehavior.move!(this.positionX, this.positionY);
     this.throwBehavior.update(currentTime);
     this.offsetOfSprite += 1;
@@ -82,32 +94,29 @@ export class Character extends GameObject {
   }
 
   draw(context: CanvasRenderingContext2D) {
-    if (this.spin) {
-      const frameWidth = this.image.width / SPRITE_FRAME_COUNT;
-      const centerX = this.positionX + frameWidth / 2;
-      const centerY = this.positionY + this.image.height / 2;
+    const frameWidth = this.image.width / SPRITE_FRAME_COUNT;
+    const centerX = this.positionX + frameWidth / 2;
+    const centerY = this.positionY + this.image.height / 2;
+    const transformed = this.spin || this.scale !== 1;
+    if (transformed) {
       context.save();
       context.translate(centerX, centerY);
-      context.rotate(this.rotation);
+      if (this.spin) {
+        context.rotate(this.rotation);
+      }
+      context.scale(this.scale, this.scale);
       context.translate(-centerX, -centerY);
-      this.drawSprite(
-        context,
-        this.image,
-        this.positionX,
-        this.positionY,
-        SPRITE_FRAME_COUNT,
-        Math.floor(this.offsetOfSprite),
-      );
+    }
+    this.drawSprite(
+      context,
+      this.image,
+      this.positionX,
+      this.positionY,
+      SPRITE_FRAME_COUNT,
+      Math.floor(this.offsetOfSprite),
+    );
+    if (transformed) {
       context.restore();
-    } else {
-      this.drawSprite(
-        context,
-        this.image,
-        this.positionX,
-        this.positionY,
-        SPRITE_FRAME_COUNT,
-        Math.floor(this.offsetOfSprite),
-      );
     }
     this.throwBehavior.draw(context);
   }
